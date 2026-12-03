@@ -140,7 +140,9 @@ With `factory finding add`, in the factory's words:
 - Decide-lane categories: `correctness` and `flaky-test` are `correctness`;
   `contract` and `scope-drift` are `plan`.
 - Start the summary with the audit's own category in brackets when it is narrower
-  than the factory's: `[scope-drift] src/cli is not in the design`.
+  than the factory's: `[scope-drift] retries failed imports, which no spec asks for`.
+  A `scope-drift` finding is about behaviour nobody planned, never about a file
+  being absent from the design.
 - For `needs-decision`, the risk is the assessment in one line:
   `L2 realistic · I3 permanent · self-heals: never · confirmed. Trigger: given …, when …, then …. If left: …`.
 - A `low` decide finding recorded as `left` has no risk field: put the trigger in its

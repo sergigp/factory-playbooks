@@ -65,9 +65,9 @@ Planning creates planning artifacts only. Never edit the project's code.
    - Something material is open: end with questions (step 5).
    - Nothing material is open: write the plan (step 6). On a clear task this is round
      one; do not invent a question to have a round of questions.
-   - The human said to stop asking: their comment says so ("write the plan now").
-     They answered every question of the batch; write the plan, with what is still
-     open decided by you as assumptions.
+   - The human's comment says to stop asking ("write the plan now"): write the plan.
+     Their answers are decisions; what is still open you decide yourself, as
+     assumptions.
    - The human's comment asks you something or pushes back: answer it in the notes
      and reconsider. If you now agree, change the decision and say so. If you still
      disagree, or it could go either way, it is their call: make it a question of
@@ -118,7 +118,9 @@ Planning creates planning artifacts only. Never edit the project's code.
       assumption: one line each in the `## Review` section of `design.md`.
    4. **When revising**, read every artifact that exists and reconcile them: a change
       in the specs usually means a change in the design and the tasks. Leave no
-      artifact disagreeing with another. Address every point of the note.
+      artifact disagreeing with another. Address every point of the note. In
+      `tasks.md`, a ticked task is work already built: never untick, reword or
+      delete it. What the revision adds goes in as new unticked tasks.
       `openspec status` reports every artifact as done on a revision, which only
       means the files exist: still get the instructions of each artifact you touch.
    5. **Validate**: `openspec validate "<task>" --type change`, until it passes.

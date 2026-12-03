@@ -56,6 +56,10 @@ src/
 - **`api/` is the only code that calls `fetch`.** Each endpoint function parses the
   response with a Zod schema and returns the inferred type. A failure body
   (`{"error": string}`) becomes a thrown `Error` with that message, in `http.ts`.
+- **A typed client is only the transport.** When the backend exports types for a
+  client (Hono's `hono/client` over `AppType`), the endpoint functions of `api/` use
+  it to make the call, and still parse the response with its schema: the client's
+  types are a claim, not a check. Components and hooks never call the client.
 - **Where the schemas come from**: with a TypeScript backend in the same workspace,
   import the request and response schemas from the shared domain package (see
   `backend.md`); never redefine them. Otherwise the schema of each response lives in
@@ -116,8 +120,9 @@ How a plan's `## Test Plan` groups map to these kinds:
 | Test Plan group | Kind of test |
 |---|---|
 | 1. Through the entry point | Component tests, per screen (or per shared component with behaviour of its own) |
-| 2. Real adapters | None in the unit suite; what only a real browser shows goes to the Playwright suite or to the reviewer's manual checks |
+| 2. Real adapters | None in the unit suite. What only a real browser shows is an end-to-end test (group 4) when it is a flow's happy path, otherwise a check of the plan's `## Verification`, driven in a headless browser; only what no tool can reach (visual judgement, a real device) is a manual check for the reviewer |
 | 3. Below the entry point | Logic tests of `lib/` functions and schemas; hook tests only where this file allows them |
+| 4. End to end | The happy path of each flow the change adds or changes, in the project's end-to-end suite (see `typescript.md`) |
 
 ## Component tests
 
@@ -161,8 +166,9 @@ what the person sees → assert the requests a write sent.
 
 - Response schemas defined in the frontend when the backend is not TypeScript: they
   duplicate the backend's contract by necessity.
-- Visual layout, animation and real-device behaviour have no unit tests: they are
-  Playwright's or the reviewer's.
+- Visual layout, animation and real-device behaviour have no unit tests: what a
+  headless browser can show is checked there, and only what needs a person's eye or
+  a real device is the reviewer's.
 
 If code looks like it violates these rules in one of these ways, it is intentional.
 Never change it on your own: it is not a finding and not something to fix

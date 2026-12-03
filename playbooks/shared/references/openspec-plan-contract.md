@@ -50,7 +50,8 @@ The sections OpenSpec's instruction asks for, plus:
 
 ## design.md
 
-Exactly these sections, in this order, and nothing else. The human is expected to
+Exactly these sections, in this order; a section the project's own rules ask for
+goes after them, and nothing else is added. The human is expected to
 read only the first; the rest is the contract building and verification work from.
 
 - **`## Review`**: always first, at most about ten lines, one sentence per item,
@@ -82,18 +83,25 @@ read only the first; the rest is the contract building and verification work fro
   together should not be longer than the rest of the design.
 - **`## Types & Signatures`**: code blocks with the new and changed types and method
   signatures only, no bodies. Start each block with its file path as a comment, the
-  path chosen by the conventions. These paths are the declared scope of the change. A
+  path chosen by the conventions. These paths say where the change is expected to land: a guide for
+  building and verification, not a limit, and not a list of every file touched. A
   human should read them in seconds and say "right" or "wrong".
 - **`## Call Stack`**: for each main flow, what calls what, top to bottom, with the
   parameters.
 - **`## Test Plan`**: the ordered list of tests, each one a test name in the
-  conventions' naming and what it asserts. Three groups, in this order, leaving out
+  conventions' naming and what it asserts. Four groups, in this order, leaving out
   an empty one:
   1. tests that enter through the application's entry point, from the happy path to
      the edge cases and errors;
   2. tests of real adapters, one group per adapter the change adds or changes;
   3. tests that enter below the entry point, only where the conventions allow them
-     (pure logic too intricate to cover from the entry point, validation rules).
+     (pure logic too intricate to cover from the entry point, validation rules);
+  4. end-to-end tests, in the project's end-to-end suite, against the real program:
+     the only tests that prove the pieces work together. Every user flow the change
+     adds or changes gets its happy path here, as a new test or as a step added to
+     the existing test of that flow. They are slow, so nothing else goes here: edge
+     cases, errors and validation stay in groups 1 to 3. A project with no
+     end-to-end suite has no group 4; do not plan a new suite unless the task asks.
 
   One test is one build cycle. Tests that verification adds later are recorded in its
   findings, not here.
@@ -107,28 +115,35 @@ Keep it proportional. A change that adds no types, ports or flows has only
 
 A vertical slice built outside-in. Do not group tasks by layer. These sections, in
 order, leaving out one that would be empty. The headings carry no numbers, so that
-leaving one out leaves no hole:
+leaving one out leaves no hole. Every task is a checkbox line (`- [ ] <task>`), also
+without a number: a line with no checkbox is not tracked.
 
 1. **`## Walking skeleton`**: one task that creates every type and signature of
    `## Types & Signatures`, in the files it names, wired end to end (the entry point
    registered, the dependencies constructed), plus the fakes for new or changed
    ports and the test data builders of new or changed types, with a default for
-   each new field, so existing tests still compile. Bodies return trivial fixed values, never a "not implemented" error. Done
+   each new field, so existing tests still compile. Bodies return trivial fixed
+   values, never a "not implemented" error; a schema is a declaration, not a body,
+   and is created whole, so the tests of its rules pass at once. Done
    when the project builds and every existing test passes. No new behaviour and no
    new tests.
-2. **`## Behaviour`**: one task per test of groups 1 and 3 of the Test Plan, in the
-   same order: the test name and the behaviour it drives. A test of group 3 goes next
-   to the behaviour it supports.
+2. **`## Behaviour`**: one task per test of groups 1 and 3 of the Test Plan: the
+   test name and the behaviour it drives. The tests of group 1 keep the Test Plan's
+   order; each test of group 3 goes right after the group 1 test whose behaviour it
+   supports.
 3. **`## Adapters`**: one task per adapter test of the Test Plan, grouped by adapter.
-4. **`## Documentation`**: one task for the documentation the change needs (the
+4. **`## End to end`**: one task per test of group 4 of the Test Plan. It comes after
+   the behaviour it crosses is built, so the test is expected to pass at once.
+5. **`## Documentation`**: one task for the documentation the change needs (the
    README, help text), if any.
-5. **`## Verification`**: one task for every suite the project has, the slow ones
-   (end-to-end, smoke, contract) included, plus its build and lint; and, when the
+6. **`## Verification`**: a single task that runs every suite the project has, the
+   slow ones (end-to-end, smoke, contract) included, plus its build and lint; and, when the
    change can be observed from outside (a page, an API, a CLI, a file it writes),
    one task per behaviour to check against the real program, each saying how the
    agent drives it and the concrete evidence it asserts (what a page shows, the
    requests sent, a response, an output, a screenshot). The agent that builds does
-   these checks itself.
+   these checks itself. What an end-to-end test of the plan already asserts needs
+   no check of its own here.
 
 Every check in the plan runs **in development, before merge**. Never "after
 deploying", "in production", "on the real server", "in the logs of the live
@@ -160,7 +175,8 @@ publishing does that.
 - Building implements `tasks.md` in order: the walking skeleton, then one test per
   task.
 - Verification compares the code with `## Types & Signatures` and `## Call Stack`,
-  takes the declared scope from the path comments, and reads `## Test Plan` as the
+  takes the path comments as a guide to where the change lands (a file outside them
+  is only a finding when it changes behaviour nobody planned), and reads `## Test Plan` as the
   behaviour contract. A design without `## Test Plan`, or one that adds types, ports
   or flows without `## Types & Signatures` and `## Call Stack`, sends the task back
   to planning.

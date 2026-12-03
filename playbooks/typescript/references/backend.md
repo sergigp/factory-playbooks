@@ -112,7 +112,7 @@ Callers depend on the interface type and receive the instance by injection (buil
 
 ## HTTP Routes (Hono)
 
-- One file per resource exporting a factory that takes only the services it uses and returns a Hono sub-router with **chained** route definitions (chaining is what makes the RPC client's types work). `app.ts` composes the sub-routers and exports `AppType` for the frontend's `hono/client`.
+- One file per resource exporting a factory that takes only the services it uses and returns a Hono sub-router with **chained** route definitions (chaining is what makes the RPC client's types work). `app.ts` composes the sub-routers and exports `AppType` for the frontend's `hono/client`, which the frontend uses only inside its `api/` functions and whose responses it still parses (see `frontend.md`).
 - Request validation uses the Zod validator middleware with a request schema composed from the value objects' schemas. An invalid request never reaches the handler; the validator returns the 400.
 - A handler body is: take validated input → call the service → map the `Result`. Domain errors are mapped explicitly per tag to a status code, no catch-all arm; exhaustiveness is enforced (`matchError` or `switch` on `_tag` with a `never` default). A mapping repeated across routes gets one small function.
 - Unexpected exceptions (infra failures) are handled once by the app-level `onError` (→ 500 with `{"error": ...}`), never per route.
@@ -143,6 +143,7 @@ How a plan's `## Test Plan` groups map to these kinds:
 | 1. Through the entry point | Acceptance tests, per adapter (route, subscriber, task) |
 | 2. Real adapters | Infrastructure tests, per repository or client |
 | 3. Below the entry point | Value object tests; behaviour or property-based tests only where this file allows them |
+| 4. End to end | The happy path of each flow the change adds or changes, in the project's end-to-end suite (see `typescript.md`) |
 
 ## Acceptance Tests
 

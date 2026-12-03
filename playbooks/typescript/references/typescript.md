@@ -88,5 +88,9 @@ schema (`z.infer`), not written next to it.
 - **Deterministic**: a fake clock for time, no real network, no sleeps. Wait for an
   outcome, never for a duration. fast-check failures print their seed; pin it only
   while reproducing.
-- **Playwright** suites (`smoke-tests/`, `e2e-tests/`) are the true end-to-end
-  layer, against the real program, and live outside these conventions.
+- **End-to-end tests** (a Playwright suite in `smoke-tests/` or `e2e-tests/`) run
+  against the real program and are the only tests that prove everything works
+  together, so every user flow has its happy path there. They are slow, so that is
+  all they hold: the test pyramid stands, and edge cases, errors and validation are
+  tested in the fast suite. They follow the suite's own layout and helpers, not the
+  rules above.

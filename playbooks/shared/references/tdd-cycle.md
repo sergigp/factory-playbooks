@@ -9,10 +9,14 @@ code follows.
 
 Create only the structure and wiring the task describes: every type and signature of
 the design's `## Types & Signatures`, in the files it names, wired end to end, plus
-the fakes for new or changed ports.
+the fakes for new or changed ports and the test data builders of new or changed
+types.
 
 - No real logic yet, even if it looks trivial. Bodies return trivial fixed values,
   never a "not implemented" error.
+- A schema or a type is a declaration, not a body: create it whole, as the design
+  gives it, validation rules included. The tests of those rules then pass at once,
+  which is expected; report them like any other test that did.
 - No new tests and no new behaviour.
 - Done when the project builds and every existing test passes.
 - If building it shows that the design's types, signatures or call stack are wrong,
@@ -37,6 +41,14 @@ In this order:
 
 Never write production logic before a failing test that requires it, and never more
 than one new test per cycle.
+
+## An end-to-end task
+
+A task of `## End to end` adds one test to the project's end-to-end suite, or a step
+to an existing one, following that suite's own layout and helpers. The behaviour it
+crosses is already built, so it is expected to pass at once. If it fails, it found
+what the fast tests could not see (wiring, the build, the real browser): that failing
+test is the red, and the fix is the smallest change that makes it pass.
 
 ## Which tests run when
 

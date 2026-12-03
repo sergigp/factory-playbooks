@@ -84,19 +84,28 @@ Beyond what every playbook receives:
      not name.
 
 2. **Determine the code in scope.**
-   - The declared scope is the files `design.md` names: the path comments in
-     `## Types & Signatures`, and any file its other sections name.
+   - The files `design.md` names (the path comments in `## Types & Signatures`, and
+     any file its other sections name) are where the change was expected to land.
+     They are a guide, not a limit: planning cannot list every file a change needs.
    - The diff range is the task's branch against the base branch:
      `git merge-base <base-branch> HEAD`, then `git diff <merge-base>...HEAD`.
    - The work is committed, so never rely on "the current diff", which is empty.
    - Write the diff **once** to a patch file in a temporary directory outside the
      repository (`git diff <merge-base>...HEAD > "$TMPDIR/<task>.patch"`). Every
      later step reads this file; nobody re-derives the range.
-   - A source file touched by git but absent from the design, or the reverse, is a
-     `scope-drift` finding (decide lane). These are never scope drift: the plan's own
-     files under `openspec/`, the test files that hold the tests of `## Test Plan`,
-     the lockfile and `package.json` when the design names the dependency, and
-     documentation that the proposal or a task names.
+   - **A file the design does not name is not a finding by itself**, however many
+     there are. Sort each one by what its change does:
+     - It serves behaviour the plan describes (wiring in the composition root, a
+       route or screen registered, a migration, a fake, a builder, a test helper,
+       styles, a caller adapted to a changed signature, a refactor the change
+       needed): no finding. List these files in one line of your summary, so the
+       human sees them without having to decide anything.
+     - It changes behaviour that no spec, `## Test Plan` entry or task describes
+       (an unrelated feature, a fix of something else, a behaviour change in a
+       module the task has nothing to do with): a `scope-drift` finding (decide
+       lane), about that behaviour, not about the file.
+   - A file the design names and the change never touched is not scope drift
+     either: if a planned type or call is missing, pass a finds it as `contract`.
 
 3. **Run the review passes.** Each returns findings as
    `{file, line_or_area, category, summary}`. Passes a and c also fill the risk

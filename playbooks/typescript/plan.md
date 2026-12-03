@@ -49,7 +49,8 @@ not plan from memory: that is a question for a human.
      errors, and the request and response shapes of each route. Frontend: each
      endpoint function and its response schema, each query or mutation hook, each
      new screen's route, the props of each new or changed component, and each `lib/`
-     function.
+     function. A schema both sides use is declared once, at its path in the shared
+     package; the other side's entries name it and do not repeat it.
    - **Test Plan groups** map to kinds of test as the `## Test Plan groups` section
      of `backend.md` and of `frontend.md` say. In a change on both sides, each
      group lists the backend's tests first, then the frontend's.
@@ -61,8 +62,8 @@ not plan from memory: that is a question for a human.
      none for a check, use the `package.json` script, run with the package manager
      the lockfile or `packageManager` field names. Never invent a command.
 
-3. **Check the plan against the contract before you commit it** (between its steps
-   6.5, validate, and 6.6, commit). Go through
+3. **Check the plan against the contract before you commit it** (in its step
+   "Write the plan": after the change validates, before the commit). Go through
    `openspec-plan-contract.md` section by section and confirm each artifact has what
    it asks for: every required section, in its order, nothing it forbids. Then check
    each path, type and test name against the conventions. `openspec validate` only
