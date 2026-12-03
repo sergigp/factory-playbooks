@@ -1,0 +1,60 @@
+# Building a plan task by task
+
+How the tasks of `tasks.md` are built, for any language: one walking skeleton, then
+one red-green-refactor cycle per test. The playbook that sent you here says what a
+valid red is in its language, which commands run the tests, and which conventions the
+code follows.
+
+## The walking skeleton task
+
+Create only the structure and wiring the task describes: every type and signature of
+the design's `## Types & Signatures`, in the files it names, wired end to end, plus
+the fakes for new or changed ports.
+
+- No real logic yet, even if it looks trivial. Bodies return trivial fixed values,
+  never a "not implemented" error.
+- No new tests and no new behaviour.
+- Done when the project builds and every existing test passes.
+- If building it shows that the design's types, signatures or call stack are wrong,
+  that is a plan gap.
+
+## Each test task is exactly one red-green-refactor cycle
+
+In this order:
+
+1. **Red**: write only the one test the task names, following the testing
+   conventions. Run it and confirm it fails **on an assertion**. A failure of another
+   kind (the code does not compile, the test crashes before asserting) is not a valid
+   red: add the stub the test needs and run it again.
+
+   If it passes at once, the behaviour already exists: keep the test as a regression
+   test, skip green and refactor, and tick the task.
+2. **Green**: the smallest change to production code that makes this test pass. No
+   behaviour that no failing test requires yet; later tasks drive it. Run the whole
+   suite: everything passes.
+3. **Refactor**: clean up only the code this cycle touched, without changing
+   behaviour. Run the whole suite again. Skip it if nothing needs cleaning.
+
+Never write production logic before a failing test that requires it, and never more
+than one new test per cycle.
+
+## Ticks and commits
+
+- Before starting a task, confirm that the checkbox at its source path and line still
+  matches its description.
+- Tick a task (`- [ ]` to `- [x]`) only when its behaviour is fully implemented,
+  never when it is partial or deferred.
+- End every task with a commit, in the repository's commit convention
+  (`git log --oneline -20` shows it).
+- The tick goes in the same commit as the work: never a commit that only ticks a box.
+  A task with nothing to commit but its tick (a check you ran) is ticked in the next
+  commit, or in one last commit for the remaining ticks.
+- Every commit builds and passes the tests. The lint is only required to pass at the
+  end: a skeleton with fixed-value bodies leaves parameters and cases unused until
+  the tasks that use them, so intermediate commits may fail it. Do not silence those
+  warnings; the later tasks remove them.
+
+## What to report when you finish
+
+The name of every test that passed at once, so that whoever verifies knows which
+tests were never seen failing.
