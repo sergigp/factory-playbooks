@@ -40,9 +40,13 @@ The sections OpenSpec's instruction asks for, plus:
 - **`## Evidence`**: what the pull request must show for a reviewer to believe the
   change works (a terminal session, screenshots, a video, a diagram), or "None".
   Publishing produces it; planning only says what is needed.
-- **`## Manual checks for the reviewer`**, only if there are any: what an agent
-  cannot verify faithfully (a native control, a real device, visual judgement).
-  Publishing copies it into the pull request.
+- **`## Manual checks for the reviewer`**, only if there are any: what no tool an
+  agent has can reach (a native OS control, a real device, a third-party client,
+  visual judgement). Keep it as short as possible: anything an agent can drive (a
+  page in a headless browser, an HTTP call, a CLI, a file it can read) is not a
+  manual check, it is a task of `## Verification`. It is checked on the pull
+  request's branch before merge, never after deploying, and it never blocks
+  finishing the task. Publishing copies it into the pull request.
 
 ## design.md
 
@@ -108,7 +112,8 @@ leaving one out leaves no hole:
 1. **`## Walking skeleton`**: one task that creates every type and signature of
    `## Types & Signatures`, in the files it names, wired end to end (the entry point
    registered, the dependencies constructed), plus the fakes for new or changed
-   ports. Bodies return trivial fixed values, never a "not implemented" error. Done
+   ports and the test data builders of new or changed types, with a default for
+   each new field, so existing tests still compile. Bodies return trivial fixed values, never a "not implemented" error. Done
    when the project builds and every existing test passes. No new behaviour and no
    new tests.
 2. **`## Behaviour`**: one task per test of groups 1 and 3 of the Test Plan, in the
@@ -117,9 +122,33 @@ leaving one out leaves no hole:
 3. **`## Adapters`**: one task per adapter test of the Test Plan, grouped by adapter.
 4. **`## Documentation`**: one task for the documentation the change needs (the
    README, help text), if any.
-5. **`## Verification`**: the project's fast checks (its build, test and lint
-   commands), and, when the change is user-visible, one task for the checks an agent
-   can run itself against the real program, with concrete evidence to assert.
+5. **`## Verification`**: one task for every suite the project has, the slow ones
+   (end-to-end, smoke, contract) included, plus its build and lint; and, when the
+   change can be observed from outside (a page, an API, a CLI, a file it writes),
+   one task per behaviour to check against the real program, each saying how the
+   agent drives it and the concrete evidence it asserts (what a page shows, the
+   requests sent, a response, an output, a screenshot). The agent that builds does
+   these checks itself.
+
+Every check in the plan runs **in development, before merge**. Never "after
+deploying", "in production", "on the real server", "in the logs of the live
+instance", nor against a real third-party account: production comes after the work is
+done, and a plan whose check waits for it can never be finished. A check that seems to
+need production is reproduced in development, as close to it as the project allows:
+
+- an external service (an API, a media server, an LLM) → the project's fake of it or
+  a local fake server, a local instance (a container), or recorded responses as
+  fixtures;
+- real data or a specific case seen in production (a file, a stuck record) → a
+  fixture that reproduces it, seeded through the public interface;
+- the time something takes, or what happens later (a retry, a schedule) → a fake
+  clock or a short configured interval;
+- the deployed packaging (an image, a binary) → built and run locally.
+
+When the project lacks what the check needs (a fake, a fixture, a seed script, a
+config switch), building it is part of the plan: it gets its own tasks, before
+`## Verification`. Only what no tool can reach goes to the reviewer (below), and it
+still happens on the pull request's branch, never after deploying.
 
 Every task must be one an agent can finish and tick. Nothing in `tasks.md` is for a
 human: what only a human can check goes in the proposal's

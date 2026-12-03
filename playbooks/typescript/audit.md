@@ -30,7 +30,9 @@ Beyond what every playbook receives:
 - Four references, by a path relative to this file. Read each one whole, before the
   step that names it:
   - `../shared/references/openspec-plan-contract.md`: what the plan must contain.
-  - `references/conventions.md`: how TypeScript code is laid out, named and tested.
+  - `references/typescript.md`: the TypeScript conventions common to every side,
+    plus `references/backend.md` for server code and `references/frontend.md` for
+    browser code: read the ones for the code the change touches.
   - `../shared/references/review-checklist.md`: what the correctness and the
     simplification passes look for.
   - `../shared/references/audit-findings.md`: lanes, risk assessment, the automatic
@@ -127,15 +129,19 @@ Beyond what every playbook receives:
       do not match, calls that do not happen, calls that happen but are not in the
       call stack, types missing or renamed. `category: contract`.
 
-   b. **Convention-adherence**: read `references/conventions.md` whole and check the
-      changed files against it: layering; file naming (kebab-case, one concept per
+   b. **Convention-adherence**: read `references/typescript.md` whole, and
+      `backend.md` or `frontend.md` for the side each changed file is on, and check
+      the changed files against them. Backend: layering; file naming (kebab-case, one concept per
       file, no barrels or generic names); export ordering; the interface and factory
       layout of domain services; value objects as schemas; immutable entity
       transitions; `Result` for domain errors and thrown exceptions for
       infrastructure failures; port and repository conventions; the shape of route
       handlers; the testing rules (where a test enters, real persistence, hand-written
       fakes, no mocking library, whole-value asserts, test naming); functional style.
-      Its list of deliberate deviations is never a finding. `category: convention`.
+      Frontend: where fetching and server state live; logic out of components;
+      accessible names; component tests that fake only the network and find
+      elements as a person does. Zod at every boundary, on both sides. The lists of
+      deliberate deviations are never a finding. `category: convention`.
 
    c. **Correctness**: read `../shared/references/review-checklist.md` and review the
       patch for bugs with its correctness list. Also flag what the compiler was told
@@ -179,11 +185,12 @@ Beyond what every playbook receives:
 5. **Execute the automatic lanes**, as section 4 of
    `../shared/references/audit-findings.md` says: auto-test first, then auto-fix
    behind its four gates. What is specific to TypeScript:
-   - Added tests follow the testing rules of `references/conventions.md`: an
-     acceptance test through the adapter by default, named
+   - Added tests follow the testing rules of the conventions for their side: an
+     acceptance test through the adapter by default on the backend, a component
+     test through the screen by default on the frontend, named
      `it('should <behaviour>[ if <condition>]')`.
-   - Gate 3's list of deliberate deviations is the one at the end of
-     `references/conventions.md`.
+   - Gate 3's lists of deliberate deviations are the ones at the end of
+     `references/backend.md` and `references/frontend.md`.
    - Gate 4's checks are the ones recorded in step 0: tests, typecheck, lint, format
      check and build.
    - An automatic fix never adds or removes a dependency.

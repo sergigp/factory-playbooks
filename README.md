@@ -16,7 +16,9 @@ playbooks/                          # each set linked into ~/.factory/playbooks
     build.md                        # building
     audit.md                        # verification
     references/
-      conventions.md                # layout, naming and testing of TypeScript code
+      typescript.md                 # conventions common to backend and frontend
+      backend.md                    # servers, CLIs, workers: layers, domain, persistence
+      frontend.md                   # browser apps: components, server state, UI tests
   shared/                           # what several sets use
     publish.md                      # publishing
     references/
@@ -137,7 +139,7 @@ lint = "pnpm lint"
 ## Adding a set
 
 1. Create `playbooks/<language>/` with `plan.md`, `build.md` and `audit.md`, and
-   `references/conventions.md`.
+   its conventions under `references/` (one file, or a common one plus one per side).
 2. Reuse the shared references. Keep in the playbooks only what the language changes:
    the toolchain, what a valid red is, the mutation tool, the names of tests.
 3. Publishing is `shared/publish` unless the set needs its own.

@@ -30,13 +30,31 @@ In this order:
    If it passes at once, the behaviour already exists: keep the test as a regression
    test, skip green and refactor, and tick the task.
 2. **Green**: the smallest change to production code that makes this test pass. No
-   behaviour that no failing test requires yet; later tasks drive it. Run the whole
-   suite: everything passes.
+   behaviour that no failing test requires yet; later tasks drive it. Run the tests
+   this step requires (below): everything passes.
 3. **Refactor**: clean up only the code this cycle touched, without changing
-   behaviour. Run the whole suite again. Skip it if nothing needs cleaning.
+   behaviour. Run the same tests again. Skip it if nothing needs cleaning.
 
 Never write production logic before a failing test that requires it, and never more
 than one new test per cycle.
+
+## Which tests run when
+
+The project's suites are of two speeds: the **fast suite** (unit, component and
+integration tests, seconds to a few minutes) and the **slow suites** (end-to-end,
+smoke, contract: anything that starts the real program or a browser, or calls a real
+service). The playbook says which commands are which.
+
+| When | Run |
+|---|---|
+| Every cycle, at green and again at refactor | The whole fast suite. Plus the cycle's own test when it is a slow one. |
+| At the end of each section of `tasks.md` (the skeleton, the behaviours, each adapter group) | The slow specs that exercise what the section changed: the routes, screens, commands or adapters it touched. None exist yet: nothing more to run. |
+| At the end of the build, before the last commit | Every suite, slow ones included. |
+
+A failure is fixed in the step where it shows up, before going on: never carry a
+red suite into the next cycle or section. A slow test that fails, passes on a rerun
+and fails again with no change of yours is flaky: say so in the summary, with its
+name; do not disable it.
 
 ## Ticks and commits
 

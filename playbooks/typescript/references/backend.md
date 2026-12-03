@@ -1,19 +1,7 @@
-# TypeScript conventions
+# TypeScript backend conventions
 
-How TypeScript code is laid out, named and tested. Planning uses them to choose file
-paths, names and the kinds of test; building follows them; verification checks the
-changed files against them.
-
-- **The repository wins.** Where the repository already follows a different
-  convention consistently (how tests are named, where ports live), follow the
-  repository. That is not a deviation to fix.
-- **The libraries in the examples are examples.** They name Hono, Zod,
-  `better-result`, Kysely over SQLite, Vitest and fast-check. In a project with other
-  libraries, apply the same rule with what the project uses, and never add a library
-  only because this file names it.
-- **Apply what fits the size of the project.** A single-file program has no layers or
-  ports, and their absence is not a problem.
-
+The rules for servers, CLIs and workers, on top of `typescript.md`, which holds what
+is common (file naming, Zod at every boundary, style, test naming). Read that first.
 
 # Philosophy
 
@@ -39,7 +27,7 @@ We must not hide behaviour in this layer: repositories should be as simple as po
 
 # File Structure and Naming and other opinions
 
-Files are kebab-case, named after the single type/concept they hold. Types are PascalCase, functions camelCase.
+File naming follows `typescript.md`.
 
 ```
 src/
@@ -71,7 +59,6 @@ src/
       <thing>.ts
 ```
 
-- We prefer not generic names: not `entity.ts`, not `value-objects.ts`, not `ports.ts`, not `types.ts`, not `utils.ts`. A file is named after the single type/concept it holds (`user.ts` holds `User`, `user-id.ts` holds `UserId`). No barrel `index.ts` files re-exporting everything; import from the concrete file.
 - `errors.ts` is the one deliberately generic name: every error type for an aggregate (use-case error unions) lives together in one file, not scattered across the files that raise them.
 - Every value object gets its own file. Don't bundle multiple value objects into one "value objects" file.
 - **Value objects are Zod schemas**: the file exports the schema and the inferred (branded) type, e.g. `export const ChannelHandle = z.string().regex(...).brand('ChannelHandle'); export type ChannelHandle = z.infer<typeof ChannelHandle>;`. Validation rules live in the schema, nowhere else. The application layer composes these schemas into request schemas, so a parse failure becomes a 400 at the boundary and domain services receive already-validated branded types. There is no per-VO error class: the Zod issue message is the validation error.
@@ -80,8 +67,6 @@ src/
 - `infrastructure/repositories/` files are named `<implementation>-<port>.ts` (`sqlite-playlist-repository.ts` implements `PlaylistRepository` with SQLite/Kysely, `ffprobe-media-inspector.ts` implements `MediaInspector` against ffprobe). The prefix signals which technology backs the port. `infrastructure/shared/` and `infrastructure/client/` files are named after the port/thing itself, not this convention.
 - A repository/port method either **reads** (returns `Promise<Entity>` / `Promise<Entity[]>` / `Promise<Entity | undefined>`, an entity or collection, never a wrapper/outcome object) or **writes** (returns `Promise<void>`). **Infra failures throw; they are not part of the port's type.** No `Result` on ports, no custom infra error classes: an unexpected SQLite or network failure is an exception that propagates to the adapter's top-level error handler (→ 500). A repository always returns the entities its name implies (`UserRepository` returns `User`).
 - Business-meaningful outcomes that look like they belong in the repository (e.g. "was this newly created, or did it already exist?") are decided in the domain service, not returned by infra: call `find`, branch on `undefined`, then call `insert`/`save`. This trades DB-level atomicity for keeping business logic out of infra — a known, accepted race window, not an oversight.
-- Optional values are native `T | undefined` (with `strict` + `noUncheckedIndexedAccess`), never `null`, never a custom `Option` type.
-- **Export ordering**: within a file, order is: supporting types and constants, then the exported interface/type, then the exported function(s), then private module-level helpers. Helpers go after the exported code they support, not before.
 
 ## Domain Services
 
@@ -140,16 +125,24 @@ Schemas, inferred types and error classes that the frontend also needs live in t
 
 # Testing
 
-Tests are classified by **where they enter the code**, not by what they fake. Our goal is to couple our tests as much as possible to behaviour instead of implementation, so we can refactor the code without breaking the tests.
+The common rules (classification by entry point, colocation, naming, builders, whole-value asserts, determinism) are in `typescript.md`. The backend's kinds of test:
 
 - **Acceptance tests**: enter through an application adapter (HTTP route, event subscriber, task). The default and by far the most numerous kind.
 - **Behaviour tests**: enter through a domain service or pure domain function directly. The exception, reserved for domain logic too complex to cover through an adapter — plus **property-based tests** (fast-check) on the pure core, which are behaviour tests by nature.
 - **Value object tests**: exhaustive validation rules, one file per value object.
 - **Infrastructure tests**: a single adapter (repository, client) against its real dependency.
 
-Acceptance and behaviour tests follow the same rules for persistence and test doubles (see below): persistence is real, only external dependencies are faked. A Playwright suite (`smoke-tests/`) is the true end-to-end layer (real server, real browser) and lives outside these conventions.
+Acceptance and behaviour tests follow the same rules for persistence and test doubles (see below): persistence is real, only external dependencies are faked.
 
-Tests are colocated: `widget-creator.test.ts` next to `widget-creator.ts`. Only introduce a top-level `tests/` directory when a project independently justifies it.
+## Test Plan groups
+
+How a plan's `## Test Plan` groups map to these kinds:
+
+| Test Plan group | Kind of test |
+|---|---|
+| 1. Through the entry point | Acceptance tests, per adapter (route, subscriber, task) |
+| 2. Real adapters | Infrastructure tests, per repository or client |
+| 3. Below the entry point | Value object tests; behaviour or property-based tests only where this file allows them |
 
 ## Acceptance Tests
 
@@ -158,11 +151,10 @@ These test the domain logic and the application-level mapping. For HTTP, build t
 Every test has the same 7 steps, top to bottom and inline: fresh test database + repositories/fakes → seed them → build the service with its factory → build the app/request → call it → assert the response → assert side effects (repositories, outbox events, scheduled tasks, fake state).
 
 - No fixture objects that bundle fakes/repositories and no `buildService()` → `buildServiceWith()` chains. They hide which dependencies a test uses and make it easy to skip asserting them. The one allowed exception is a constructor helper for a service with many ports no test observes: it takes the asserted repositories as parameters and fills in the rest. A test that observes one of the ports the helper fills in builds the service inline with its factory instead of growing the helper or adding a second one.
-- Assert whole values in one `expect(...).toEqual(...)`: the status and the whole parsed body against a complete expected object; `expect(await repository.list()).toEqual([...])`. Never field by field, never `length` alone.
-- Requests and expected values are built from a valid default overridden with spread (`{ ...createRequest('@x'), quality: undefined }`).
+- Assert the status and the whole parsed body against a complete expected object; `expect(await repository.list()).toEqual([...])`.
+- Requests are built from a valid default overridden with spread (`{ ...createRequest('@x'), quality: undefined }`).
 - Seed state directly into repositories, never by calling another route: a test only exercises the route it names.
 - DTO mapping is covered through route responses, not with standalone DTO tests.
-- Module layout: imports, then every `it('should ...')` test, then helpers.
 
 A domain service reached from several adapters (e.g. a reconciler called from a task, a subscriber and an HTTP route) has its logic tested exhaustively through one primary adapter, the one that does the recurring work. Every other adapter tests only what differs for it plus one happy path proving the service is wired. When an adapter's call path starts to diverge inside the service, the tests for that difference go in that adapter.
 
@@ -205,22 +197,10 @@ Infrastructure tests use the real dependency, colocated with the code:
 - Outbound HTTP dependency → the real client against a local fake server, not a container.
 - Process wrappers (ffprobe) → the real binary against a tiny fixture file, when feasible.
 
-## Testing Opinions
-
-- Test naming: `it('should <behaviour>[ if <condition>]')`, short enough to read at a glance — drop the `if ...` part when there's no meaningful precondition beyond "given valid input". This naming focuses on behaviour instead of implementation.
-  - Name the behaviour, not the mechanics: no HTTP status codes, event/task type names, or "and store nothing" side-effect lists — the asserts carry those details.
-  - Happy path is the verb: `it('should create a channel')`, `it('should list all playlists')`.
-  - Errors use *fail*: `it('should fail to create if path missing')`.
-  - Tolerated no-ops use *skip* / *ignore*: `it('should skip if playlist is gone')`.
-  - When one test file covers several routes, keep the operation in the name so it stays unambiguous (`fail to delete …` vs `fail to reconcile …`).
-- Tests should be as deterministic as possible: fake clock for time, no real network, no sleeps. fast-check failures print their seed; pin it only while reproducing.
-
 # Other Opinions
 
-- Code should be as functional as possible: `map`/`filter`/`flatMap`/`reduce` and immutable variants (`toSorted`, `toReversed`) over imperative loops; object/array spread over mutation; `const` everywhere; `readonly` on domain types where practical.
-- Model with discriminated unions and let the compiler enforce exhaustiveness (a `never` check in the `default` branch, or `matchError`).
-- `Result` (better-result) for domain errors, `T | undefined` for absence, exceptions only for defects and infra failures.
-- Libraries over frameworks: no DI container — wiring happens by hand in the composition root (`main.ts`).
+- `Result` (better-result) for domain errors, `T | undefined` for absence, exceptions only for defects and infra failures. Exhaustiveness on error unions with `matchError` or a `never` check.
+- The composition root is `main.ts`.
 
 # Deliberate deviations. Don't "fix" these
 
