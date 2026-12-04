@@ -55,7 +55,7 @@ Beyond what every playbook receives:
    - **The checks** are the test, lint and build commands the factory's gate runs
      (`factory config --json` shows them; use them as declared), plus the format
      check (`cargo fmt --check`) and clippy with warnings denied
-     (`cargo clippy --all-targets --all-features -- -D warnings`) when the gate does
+     (`cargo clippy --locked --all-targets --all-features -- -D warnings`) when the gate does
      not already run them, and the TypeScript app's typecheck and format check when
      the change touches it. Record these commands once: gate 4 and every later step
      reuse them.
@@ -187,8 +187,8 @@ Beyond what every playbook receives:
         then fails gate 1 for lack of a coverage map.
       - In a workspace, run it from the workspace root with `--workspace`. When the
         project runs its tests with nextest, add `--test-tool nextest`.
-      - It builds in its own copy of the tree, so it does not contend with the tests
-        of step 0 or the passes. `--output` keeps its report outside the worktree;
+      - It builds in its own copy of the tree, so it does not contend with the
+        passes for the build lock. `--output` keeps its report outside the worktree;
         leave nothing of it in the repository, and never add `#[mutants::skip]` to
         hide a survivor.
       - Read `"$TMPDIR/<task>-mutants/mutants.out/missed.txt"`: each line is a

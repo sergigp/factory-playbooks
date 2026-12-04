@@ -51,19 +51,21 @@ Beyond what every playbook receives:
    - The commands are the ones the factory's gate runs (`factory config --json` shows
      them), plus what the project's CI runs that the gate does not: the format check
      (`cargo fmt --check`) and clippy with warnings denied
-     (`cargo clippy --all-targets --all-features -- -D warnings`) are the usual ones.
+     (`cargo clippy --locked --all-targets --all-features -- -D warnings`) are the usual
+     ones.
      When the project has a script that runs its suites (`scripts/`, a `Makefile` or
      `justfile` target), use it as declared, not variants of your own.
    - **Sort the test commands by speed** for the cadence of `tdd-cycle.md`: the fast
-     suite is `cargo test` (or `cargo nextest run` when the project uses nextest),
+     suite is `cargo test --locked` (or `cargo nextest run --locked` when the project
+     uses nextest),
      which skips `#[ignore]`d tests; the slow suites are the contract tests (the
      `#[ignore]`d modules the project's script runs by name), the end-to-end suite,
      and anything that builds an image or starts the program. Find how to run one test
      on its own (`cargo test <module path>::<name> -- --exact`, or the e2e runner's
      file or `--grep` filter).
    - When a TypeScript browser app is in the repository and the change touches it,
-     set up its toolchain as `typescript/build` does: package manager from the
-     lockfile, installed frozen, its typecheck and tests in the fast suite.
+     set up its toolchain too: the package manager its lockfile names, installed
+     frozen, its typecheck and tests in the fast suite.
 
 3. **When the task has been built before.** The apply instructions do nothing when
    every task is ticked, so a second pass must add its tasks first, then get the
@@ -94,7 +96,9 @@ Beyond what every playbook receives:
      Never `todo!()`, `unimplemented!()` or `panic!`. A value object's constructor
      and an error enum are declarations: create them whole, as the design gives them.
    - **Do not silence the compiler or the linter**: no `#[allow(...)]`, no parameter
-     or binding renamed with `_` only to pass a warning, no `#[ignore]` except a
+     or binding of a skeleton body renamed with `_` only to pass a warning (a
+     parameter a fake or a trait implementation never uses is `_name` as usual), no
+     `#[ignore]` except a
      contract test where the conventions put it, no `let _ =` discarding a `Result`.
      A skeleton's unused parameters and dead-code warnings disappear when the later
      tasks use them; clippy is only required to pass at the end.

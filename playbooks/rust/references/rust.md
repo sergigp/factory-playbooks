@@ -90,6 +90,7 @@ src/
     http/
       mod.rs                     # the services struct and the router wiring only
       error.rs                   # ApiError + From<ValidationError>
+      blocking.rs                # run_blocking, when the services are synchronous
       validation.rs              # required() and the shared missing-field messages
       <resource>/
         mod.rs                    # handlers only; ends with `#[cfg(test)] mod tests;`
@@ -285,7 +286,9 @@ impl WidgetCreator {
   judge per call whether it is needed. Never hold a `std::sync::Mutex` guard across an
   `.await`.
 - Request and response DTOs live in the resource's `dto.rs`, with `serde` derives and
-  `From<Domain>` conversions. Response DTOs are flat and carry only the fields their
+  `From<Domain>` conversions. A request DTO's fields are `Option<T>` of raw types
+  (`Option<String>`, `Option<i64>`), so a missing field is an `ApiError` from
+  `required()` and not the framework's own rejection. Response DTOs are flat and carry only the fields their
   consumers use: never wrap or `#[serde(flatten)]` another resource's response. A
   genuinely nested JSON object gets its own DTO.
 
@@ -358,7 +361,9 @@ How a plan's `## Test Plan` groups map to these kinds:
   (`Ok((StatusCode::CREATED, some_channel_response()))`,
   `Err(ApiError::bad_request("<exact message>"))`,
   `repository.list().unwrap() == vec![..]`). Never field by field, never `len()`
-  alone, never raw JSON (that only re-tests serde).
+  alone, never raw JSON (that only re-tests serde). Entities, value objects, DTOs
+  and `ApiError` derive `Debug` and `PartialEq` for this. A use-case error that
+  carries an `anyhow::Error` cannot: assert it with `matches!` on the variant.
 - **Deterministic**: a fake clock for time, no real network, no sleeps. Wait for an
   outcome, never for a duration.
 - In tests, `unwrap()` and `expect()` are fine: a panic is a failure with a trace.
@@ -444,7 +449,8 @@ the repository does.
 (external APIs, processes the program runs, outbound HTTP, filesystem-backed ports).
 Fakes are hand-written and as simple as possible, **no mocking library** (no
 `mockall`): state-based (backed by a `Mutex<Vec<T>>`), with constructors for failure
-scenarios (`failing()`, `unavailable()`).
+scenarios (`failing()`, `unavailable()`). A fake lives in the file of the port it
+implements, under `#[cfg(test)]`.
 
 The clock is a port and is faked (`FixedClock`), so time is deterministic and stored
 timestamps are assertable. Generated ids that a test must assert come from a port too

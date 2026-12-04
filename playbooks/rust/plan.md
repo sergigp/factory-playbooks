@@ -51,8 +51,9 @@ not plan from memory: that is a question for a human.
      fields or variants; each value object's constructor; each entity transition;
      each domain service's struct, `…Api` trait and `new`; each port trait; each
      use-case error enum and its variants; each handler's signature with its
-     extractors and return type; each request and response DTO; each CLI command's
-     arguments. A function is written as its signature ending in `;`, even where Rust
+     extractors and return type; each request and response DTO; each subscriber's
+     and task handler's signature; each domain event variant with its fields; each
+     CLI command's arguments. A function is written as its signature ending in `;`, even where Rust
      would need a body. A schema change is a block with the migration's file path and
      its SQL.
    - **Test Plan groups** map to kinds of test as the `## Test Plan groups` section
@@ -71,7 +72,8 @@ not plan from memory: that is a question for a human.
      `factory config --json` shows them (the same ones the gate runs). Where it shows
      none for a check, use the project's own script for it (`scripts/`, a `Makefile`
      or `justfile` target), and only then plain cargo: `cargo fmt --check`,
-     `cargo clippy --all-targets --all-features -- -D warnings`, `cargo test`.
+     `cargo clippy --locked --all-targets --all-features -- -D warnings`,
+     `cargo test --locked`.
      Never invent a command.
 
 3. **Check the plan against the contract before you commit it** (in its step
