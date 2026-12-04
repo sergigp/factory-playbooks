@@ -161,7 +161,13 @@ committed. When you finish, list every test that passed at once, as
   to drop, narrow, defer or accept an exception to specified behaviour to get
   through: a plan gap. Never narrow it silently and never work around it.
 - **The design's types, signatures or call stack turn out to be wrong** while
-  building: a plan gap.
+  building: a plan gap, unless the difference is only in how the type is written.
+  Then correct it yourself: a `readonly`, a generic parameter or its constraint, a type
+  import, an inferred type the design wrote out by hand. The names, the data that goes in and comes
+  out, the errors and the call stack stay as designed. Correct the block in
+  `design.md`'s `## Types & Signatures` in the same commit as the code, so the
+  contract stays true, and list each correction in your summary. In doubt, it is a
+  plan gap.
 - **An error or blocker you cannot resolve** (a missing credential, a service you
   cannot reach, a dependency that does not install): a question for a human, saying
   what you tried.

@@ -194,9 +194,11 @@ the entity they are derived from.
   created, or did it exist?") are decided in the domain service: call `find`, branch
   on `Some`/`None`, then `insert` or `save`. This trades database atomicity for keeping
   business logic out of infrastructure: a known, accepted race window.
-- When a use case writes more than once and the writes must all happen (an entity and
-  its event in the outbox), they go in one transaction, through the port or helper
-  the project has for it. Business checks happen before it opens.
+- **No transactions across writes.** A use case that writes more than once (an entity
+  and its event in the outbox) makes its writes one after the other, each through its
+  own port, after every business check. If a later write fails, the earlier ones
+  stay: an accepted risk, not a defect. No transaction port, no unit of work, and no
+  repository method that writes two things to make them atomic.
 
 ## Domain services
 
@@ -506,6 +508,8 @@ to avoid overengineering:
   value, not `find` + compute + `update`: concurrent tasks would otherwise read the
   same max and store a permanent duplicate. The value rules (first of the day, `+1`)
   still live in the domain; the repository only does the atomic "max then write".
+- A use case that writes more than once does it in separate port calls with no
+  transaction around them: a failure in between leaves the first writes done.
 - Orchestration lives in `domain/services/`, not in a separate application-services
   layer. `application/` holds only adapters that translate an external trigger into a
   domain call.

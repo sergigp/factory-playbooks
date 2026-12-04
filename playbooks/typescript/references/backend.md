@@ -181,9 +181,9 @@ Ideally we should not test domain services at all because the logic there is tes
 
 The Clock is a port and is faked (`fixedClock(date)`) so time is deterministic; it is also what makes stored timestamps assertable. Ids are generated through the `IdGenerator` port (`infrastructure/shared/id-generator.ts`: `randomIds` in production, `sequentialIds()` in tests), never with `crypto.randomUUID()` inside the domain, so generated ids are assertable too.
 
-## Transactions
+## No transactions across writes
 
-When a use case writes more than once (typically an entity plus its domain event in the outbox), it groups the writes with the `Transactor` port (`infrastructure/shared/transactor.ts`). `transactor.run(work)` hands `work` a `TransactionScope` with the repositories and the `EventPublisher` bound to one SQLite transaction; it commits when `work` resolves and rolls back when it throws. Business checks (lookups that may return a domain error) happen before `run`, so `work` never deals with `Result`: it only writes. Single-write use cases call their repository directly.
+A use case that writes more than once (typically an entity plus its domain event in the outbox) makes its writes one after the other, each through its own port, after every business check (lookups that may return a domain error). If a later write fails, the earlier ones stay: an accepted risk, not a defect. No `Transactor` port, no unit of work, and no repository method that writes two things to make them atomic.
 
 ## Value Object Tests
 
@@ -210,6 +210,7 @@ Some of these are deliberate deviations from DDD/hexagonal orthodoxy, for conven
 - Port interfaces live in `infrastructure/`, not `domain/` (dependency direction inverted, traded for editing convenience).
 - Ports have no typed errors and no `Result`: infra failures are thrown exceptions until the domain service gives an outcome meaning; only the adapter's top-level error handler sees them.
 - An idempotent "create" use case is two non-atomic port calls (`find` then `insert`), not one atomic upsert.
+- A use case that writes more than once does it in separate port calls with no transaction around them: a failure in between leaves the first writes done.
 - Orchestration lives in `domain/services/`, not a separate `application/` layer. The `application/` folder holds only adapters (HTTP, CLI, subscribers, tasks) that translate an external trigger into a domain call — business orchestration itself never lives there.
 - Value objects don't return `Result` from a constructor: they are Zod schemas validated at the boundary, and inside the domain the branded type is proof of validity.
 
