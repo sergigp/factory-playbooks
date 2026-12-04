@@ -50,6 +50,8 @@ Beyond what every playbook receives:
 ## Steps
 
 0. **Set up the toolchain, then run all tests.**
+   - Restore an archived change first, as
+     `../shared/references/openspec-plan-contract.md` says in "An archived change".
    - The toolchain is the one `rust-toolchain.toml` pins, if any. Build once with the
      lockfile frozen (`cargo build --locked --all-targets`).
    - **The checks** are the test, lint and build commands the factory's gate runs
