@@ -19,6 +19,12 @@ playbooks/                          # each set linked into ~/.factory/playbooks
       typescript.md                 # conventions common to backend and frontend
       backend.md                    # servers, CLIs, workers: layers, domain, persistence
       frontend.md                   # browser apps: components, server state, UI tests
+  rust/
+    plan.md                         # planning
+    build.md                        # building
+    audit.md                        # verification
+    references/
+      rust.md                       # layers, domain, ports, handlers, tests, persistence
   shared/                           # what several sets use
     publish.md                      # publishing
     references/
@@ -36,6 +42,9 @@ playbooks/                          # each set linked into ~/.factory/playbooks
 | `typescript/plan` | planning | planning rounds, plan contract, conventions |
 | `typescript/build` | building | plan contract, TDD cycle, conventions |
 | `typescript/audit` | verification | plan contract, conventions, review checklist, audit findings |
+| `rust/plan` | planning | planning rounds, plan contract, conventions |
+| `rust/build` | building | plan contract, TDD cycle, conventions |
+| `rust/audit` | verification | plan contract, conventions, review checklist, audit findings |
 | `shared/publish` | publishing | pull request template, pull request evidence |
 
 The three playbooks of a set agree on the plan format: an OpenSpec change named after
@@ -112,6 +121,64 @@ lint = "pnpm lint"
   contract and the way of building are in the playbooks; rules there that repeat them
   can go.
 
+## Configure a Rust project
+
+The same shape as TypeScript. Use the project's own scripts when it has them (a
+`scripts/run-tests.sh`, a `Makefile` or `justfile` target), so the gate runs what CI
+runs.
+
+```toml
+[planning]
+playbook = "rust/plan"
+plan = "openspec/changes/{task}"
+
+[planning.checks]
+"plan validates" = "openspec validate {task} --type change --no-interactive"
+"design has the contract" = "grep -q '^## Review' openspec/changes/{task}/design.md && grep -q '^## Test Plan' openspec/changes/{task}/design.md"
+
+[building]
+playbook = "rust/build"
+
+[building.checks]
+"all tasks ticked" = "test -f openspec/changes/{task}/tasks.md && ! grep -Eq '^[[:space:]]*[-*] \\[ \\]' openspec/changes/{task}/tasks.md"
+"format" = "cargo fmt --check"
+
+[verification]
+playbook = "rust/audit"
+
+[verification.checks]
+"format" = "cargo fmt --check"
+
+[publishing]
+playbook = "shared/publish"
+checks = { "ci green" = "gh pr checks {task}" }
+
+[commands]
+build = "cargo build --locked --all-targets"
+test = "cargo test --locked"
+lint = "cargo clippy --locked --all-targets --all-features -- -D warnings"
+```
+
+- **The format check is a check of building and of verification**, as in TypeScript:
+  `[commands]` takes `build`, `test` and `lint` only.
+- **Allowed tools.** `cargo` covers `cargo add`, `cargo fmt` and `cargo mutants`.
+  When the commands run a script instead of cargo, add `Bash(cargo *)` to
+  `allowed_tools`.
+- **Mutation testing** needs [cargo-mutants](https://mutants.rs) on the machine
+  (`cargo install --locked cargo-mutants`), not in the project. Without it the audit
+  still runs, applies no automatic fix and says so in a finding.
+- **Contract tests** against real third parties are `#[ignore]`d and run by the
+  project's script; the audit runs them when their credentials are in the
+  environment.
+- **A TypeScript web UI in the same repository** follows
+  `typescript/references/typescript.md` and `frontend.md`: the Rust playbooks name
+  them for that code. Add its typecheck and format check to the checks of building
+  and verification.
+- **`openspec/config.yaml`** only needs what is specific to the project, in
+  `context`: which script runs which suite, what must never be touched. Rules that
+  repeat the plan's contract, the TDD cycle or the conventions (a `rust-architect`
+  skill, for example) can go: the playbooks carry them.
+
 ## Conventions of this library
 
 - **A playbook is a file at the root of a set**, with a frontmatter (`name`, `phase`,
@@ -133,6 +200,9 @@ lint = "pnpm lint"
   playbook names every file to read.
 - **A reference that cannot be read** ends the phase with a question for a human. A
   playbook never works from memory instead.
+- **A set may name another set's references** for code in that set's language (the
+  Rust playbooks name the TypeScript frontend conventions for a web UI). It never
+  copies them.
 - **A shared reference names no language.** It says "the conventions" and "the
   checks"; the playbook says which ones.
 
