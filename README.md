@@ -15,6 +15,7 @@ playbooks/                          # each set linked into ~/.factory/playbooks
     plan.md                         # planning
     build.md                        # building
     audit.md                        # verification
+    revise.md                       # revise
     references/
       typescript.md                 # conventions common to backend and frontend
       backend.md                    # servers, CLIs, workers: layers, domain, persistence
@@ -23,11 +24,15 @@ playbooks/                          # each set linked into ~/.factory/playbooks
     plan.md                         # planning
     build.md                        # building
     audit.md                        # verification
+    revise.md                       # revise
     references/
       rust.md                       # layers, domain, ports, handlers, tests, persistence
   shared/                           # what several sets use
     publish.md                      # publishing
     references/
+      rebase-on-base.md             # rebasing and resolving conflicts
+      plan-still-applies.md         # checking a plan against what landed since
+      revise-round.md               # the steps of a revise round
       openspec-planning-rounds.md   # the procedure of a planning round
       openspec-plan-contract.md     # what each artifact of the plan must contain
       tdd-cycle.md                  # walking skeleton, one red-green-refactor per task
@@ -40,12 +45,14 @@ playbooks/                          # each set linked into ~/.factory/playbooks
 | Playbook | Phase | Reads |
 |---|---|---|
 | `typescript/plan` | planning | planning rounds, plan contract, conventions |
-| `typescript/build` | building | plan contract, TDD cycle, conventions |
+| `typescript/build` | building | rebase on base, plan still applies, plan contract, TDD cycle, conventions |
 | `typescript/audit` | verification | plan contract, conventions, review checklist, audit findings |
 | `rust/plan` | planning | planning rounds, plan contract, conventions |
-| `rust/build` | building | plan contract, TDD cycle, conventions |
+| `rust/build` | building | rebase on base, plan still applies, plan contract, TDD cycle, conventions |
 | `rust/audit` | verification | plan contract, conventions, review checklist, audit findings |
-| `shared/publish` | publishing | pull request template, pull request evidence |
+| `typescript/revise` | revise | revise round, rebase on base, conventions |
+| `rust/revise` | revise | revise round, rebase on base, conventions |
+| `shared/publish` | publishing | rebase on base, pull request template, pull request evidence |
 
 The three playbooks of a set agree on the plan format: an OpenSpec change named after
 the task, shaped by `openspec-plan-contract.md`.
@@ -96,12 +103,31 @@ playbook = "typescript/audit"
 playbook = "shared/publish"
 checks = { "ci green" = "gh pr checks {task}" }
 
+[revise]
+playbook = "typescript/revise"
+checks = { "typecheck" = "pnpm typecheck", "format" = "pnpm exec prettier --check ." }
+
+[review]
+auto_merge = "high"                  # never, low, medium or high: the highest complexity merged alone
+human_paths = ["migrations/**"]      # a pull request that touches these always waits for a person
+human_checks = {}                   # commands that, when they fail, make it wait for a person
+
+[merging]
+method = "squash"
+
 [commands]
 build = "pnpm build"
 test = "pnpm test"
 lint = "pnpm lint"
 ```
 
+- **After publishing** (needs the review, revise and merging phases of the factory):
+  the factory watches the pull request. A rebase, red CI or review comments send it
+  to `revise`; when it is ready it merges it. `auto_merge` decides which pull
+  requests merge alone: up to that complexity, and never one that touches
+  `human_paths`, fails a `human_checks` command, has deploy steps, needs a manual
+  rollback or had a finding a person had to decide. Those wait for a person's
+  approval. Working alone, `"high"` merges everything else without review.
 - **The checks are part of the set.** The factory knows no plan format: "the plan
   validates", "the design has the contract" and "all tasks ticked" are only checked
   because the project declares them. Without them a plan with no test plan is
@@ -152,6 +178,18 @@ playbook = "rust/audit"
 [publishing]
 playbook = "shared/publish"
 checks = { "ci green" = "gh pr checks {task}" }
+
+[revise]
+playbook = "rust/revise"
+checks = { "format" = "cargo fmt --check" }
+
+[review]
+auto_merge = "high"                  # never, low, medium or high: the highest complexity merged alone
+human_paths = ["migrations/**"]      # a pull request that touches these always waits for a person
+human_checks = {}                   # commands that, when they fail, make it wait for a person
+
+[merging]
+method = "squash"
 
 [commands]
 build = "cargo build --locked --all-targets"
