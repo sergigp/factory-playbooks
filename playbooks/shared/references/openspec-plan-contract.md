@@ -12,16 +12,6 @@ Where this file says "the conventions", it means the conventions file the playbo
 names: they decide file paths, the names of types and methods, the kinds of test and
 how a test is named.
 
-## An archived change
-
-Publishing archives the change in its own commit, `chore(openspec): archive <task>`.
-If a phase finds no `openspec/changes/<task>/` but an
-`openspec/changes/archive/*-<task>/`, the task came back after publishing. Before
-anything else, find that commit (`git log --grep 'chore(openspec): archive <task>$'`)
-and `git revert --no-edit` it: that restores the change and undoes its spec sync.
-Then work on the change as usual; publishing archives it again. If the revert
-conflicts, that is a question for a human.
-
 Be concise in every artifact: no narration, no rationale paragraphs unless a decision
 is non-obvious and needs one sentence so that nobody "fixes" it later.
 

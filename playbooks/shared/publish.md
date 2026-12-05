@@ -1,7 +1,7 @@
 ---
 name: shared/publish
 phase: publishing
-description: Rebases the task's branch, archives its OpenSpec change, pushes it and opens or updates its pull request, with the verification report and the evidence the plan asks for.
+description: Rebases the task's branch, archives its OpenSpec change, pushes it, opens or updates its pull request with the verification report and the evidence the plan asks for, and reports the change's risk.
 ---
 
 # shared/publish
@@ -24,8 +24,10 @@ Beyond what every playbook receives:
   Paste it as it is; never write that section by hand.
 - `gh pr view <task>`: shows the pull request if an earlier try of this phase already
   opened it.
-- Two references, by a path relative to this file. Read each one whole at the step
+- Three references, by a path relative to this file. Read each one whole at the step
   that names it:
+  - `references/rebase-on-base.md`: bringing the branch up to date and resolving
+    conflicts.
   - `references/pull-request-template.md`: the body's sections, when the repository
     has no template of its own.
   - `references/pull-request-evidence.md`: how evidence is produced, laid out and
@@ -35,30 +37,8 @@ Beyond what every playbook receives:
 
 ## Steps
 
-1. **Bring the branch up to date.**
-   - Nothing may be uncommitted.
-   - `git fetch origin`. If the base branch moved, rebase the task's branch on
-     `origin/<base-branch>`.
-   - **Resolve the conflicts.** For each conflicted file, find out what each side
-     meant: the task's side from its plan and its commit, the base branch's side
-     from `git log -p <merge-base>..origin/<base-branch> -- <file>`. Keep both: the
-     base branch's change stays, and the task's change is applied on top of it. If
-     the task moved or renamed code that the base branch also changed, carry the
-     base branch's change to the new place. Conflicts in `openspec/specs/` come from
-     an earlier try that already archived: keep the requirements of both sides.
-     `git rebase --continue` after each commit. Never `git rebase --skip`, and never
-     take one side whole (`--ours`, `--theirs`) unless it already contains the
-     other side's change.
-   - When both sides cannot be kept, stop and ask a human. That happens when the
-     base branch removed or changed behaviour the plan depends on, or when keeping
-     both would change what the plan's specs say. Use `git rebase --abort` so the
-     branch is left as it was.
-   - After a rebase, run the build, test and lint commands again
-     (`factory config --json` shows them), plus the checks of the building phase.
-     Fix a red result here only when the integration with the base branch caused it
-     (a renamed symbol, a changed signature, a moved file) and the fix does not
-     change behaviour. Commit it on its own as
-     `fix: adapt to <base-branch>`. Anything else is a question for a human.
+1. **Bring the branch up to date.** Read `references/rebase-on-base.md` and follow
+   its steps 1 to 6. Push comes later, at step 3, after the archive.
 
 2. **Archive the change**, only with an OpenSpec plan.
    - Skip this step if `openspec/changes/<task>/` is gone and
@@ -69,8 +49,9 @@ Beyond what every playbook receives:
      `openspec/changes/archive/<date>-<task>/`. Never use `--no-validate` or
      `--skip-specs`.
    - Commit the result on its own, with nothing else in the commit:
-     `chore(openspec): archive <task>`. If the task comes back to an earlier phase,
-     that phase reverts this commit (see `references/openspec-plan-contract.md`).
+     `chore(openspec): archive <task>`. From here on the change stays archived:
+     revise edits `openspec/specs/` and the archived folder directly, never
+     un-archives.
    - If the archive fails (validation, or a delta that no longer applies to the
      current specs), stop and ask a human. Never edit the specs or the change to
      make it pass.
@@ -142,13 +123,29 @@ Beyond what every playbook receives:
    a lint the local checks do not run); commit, push and wait again. Anything else is
    a question for a human.
 
+8. **Report the risk of the change** with the outcome, so the factory can choose the
+   route (merged alone, or wait for a person's approval):
+
+   ```bash
+   factory report <task> done --complexity <low|medium|high> \
+     --complexity-reason "<what makes it so>" [--deploy-steps] [--manual-rollback]
+   ```
+
+   - `--complexity` and its reason are the ones of the body's **Complexity** line.
+   - `--deploy-steps` when the body has a **Deploy steps** section.
+   - `--manual-rollback` when the **Rollback** needs more than "Revert this pull
+     request."
+   - When unsure between two levels, report the higher one. Never lower a level to
+     let the pull request merge alone.
+
 ## Results
 
 The branch is rebased on the base branch, pushed and at the local commit. With an
 OpenSpec plan, the change is archived in its own commit. The pull request is open against the
 base branch with its description, evidence and verification report, and CI is green.
 
-Never a draft, never a second pull request, never a merge.
+Never a draft, never a second pull request, never a merge: the factory merges when
+the route allows it.
 
 ## When to stop for a human
 

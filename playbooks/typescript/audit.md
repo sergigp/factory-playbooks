@@ -48,8 +48,6 @@ Beyond what every playbook receives:
 ## Steps
 
 0. **Set up the toolchain, then run all tests.**
-   - Restore an archived change first, as
-     `../shared/references/openspec-plan-contract.md` says in "An archived change".
    - The package manager comes from the lockfile: `pnpm-lock.yaml` is pnpm,
      `yarn.lock` is yarn, `bun.lock` or `bun.lockb` is bun, otherwise npm. Its binary
      runner `<x>` is `pnpm exec`, `yarn`, `bunx` or `npx`. Never `npm exec` without

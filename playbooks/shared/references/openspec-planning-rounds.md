@@ -96,9 +96,7 @@ Planning creates planning artifacts only. Never edit the project's code.
    - Write the round's notes (see below), then hand the questions over.
 
 6. **Write the plan.**
-   1. **Create or reopen the change.** If the change was archived, restore it first,
-      as `openspec-plan-contract.md` says in "An archived change". No
-      `openspec/changes/<task>/`:
+   1. **Create or reopen the change.** No `openspec/changes/<task>/`:
       `openspec new change "<task>"`; the name is the task's slug, always, and the
       directory is never created by hand. It exists: revise it in place, never start
       a second change.

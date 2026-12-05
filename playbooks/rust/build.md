@@ -36,9 +36,7 @@ Beyond what every playbook receives:
 
 ## Steps
 
-1. **Restore an archived change** first, as
-   `../shared/references/openspec-plan-contract.md` says in "An archived change".
-   Then **get the apply instructions** and read every context file they list (proposal,
+1. **Get the apply instructions** and read every context file they list (proposal,
    specs, design, tasks). If the instructions report the change as blocked or an
    artifact as missing, that is a plan gap: end with it. Read
    `../shared/references/openspec-plan-contract.md` to know what each section of the
