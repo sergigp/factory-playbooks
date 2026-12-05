@@ -31,6 +31,7 @@ playbooks/                          # each set linked into ~/.factory/playbooks
     publish.md                      # publishing
     references/
       rebase-on-base.md             # rebasing and resolving conflicts
+      plan-still-applies.md         # checking a plan against what landed since
       revise-round.md               # the steps of a revise round
       openspec-planning-rounds.md   # the procedure of a planning round
       openspec-plan-contract.md     # what each artifact of the plan must contain
@@ -44,10 +45,10 @@ playbooks/                          # each set linked into ~/.factory/playbooks
 | Playbook | Phase | Reads |
 |---|---|---|
 | `typescript/plan` | planning | planning rounds, plan contract, conventions |
-| `typescript/build` | building | plan contract, TDD cycle, conventions |
+| `typescript/build` | building | rebase on base, plan still applies, plan contract, TDD cycle, conventions |
 | `typescript/audit` | verification | plan contract, conventions, review checklist, audit findings |
 | `rust/plan` | planning | planning rounds, plan contract, conventions |
-| `rust/build` | building | plan contract, TDD cycle, conventions |
+| `rust/build` | building | rebase on base, plan still applies, plan contract, TDD cycle, conventions |
 | `rust/audit` | verification | plan contract, conventions, review checklist, audit findings |
 | `typescript/revise` | revise | revise round, rebase on base, conventions |
 | `rust/revise` | revise | revise round, rebase on base, conventions |

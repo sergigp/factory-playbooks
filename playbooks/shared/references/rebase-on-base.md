@@ -1,7 +1,7 @@
 # Rebase on the base branch
 
-How a playbook brings the task's branch up to date with the base branch. Publishing and
-revise follow it.
+How a playbook brings the task's branch up to date with the base branch. Building,
+publishing and revise follow it.
 
 1. **Nothing may be uncommitted.**
 2. `git fetch origin`. If `origin/<base-branch>` is already an ancestor of `HEAD`,
@@ -28,8 +28,8 @@ revise follow it.
      renamed symbol, a changed signature, a moved file) and the fix does not change
      behaviour. Commit it on its own as `fix: adapt to <base-branch>`.
    - Anything else is a question for a human.
-7. **Push** with `git push --force-with-lease`, never a plain force. A rebase rewrites
-   commits that may already be pushed.
+7. **Push**, only when the playbook says to: `git push --force-with-lease`, never a
+   plain force. A rebase rewrites commits that may already be pushed.
 
 If conflicts were resolved by hand (step 4 changed code, not only specs), say so in the
 phase's summary: the factory and the reviewer must know that the merged result is new
