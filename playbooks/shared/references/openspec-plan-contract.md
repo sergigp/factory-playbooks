@@ -27,8 +27,7 @@ The sections OpenSpec's instruction asks for, without `## Impact` (the design's
 `## Types & Signatures` already says where the change lands), plus:
 
 - **`## Complexity`**: one line, `**Level:** low / medium / high · <what makes it
-  so>`: an estimate of how hard the pull request will be to review. If the
-  repository has a `REVIEW.md` that defines the levels, use its definition. It tells
+  so>`: an estimate of how hard the pull request will be to review. It tells
   whoever approves the plan whether the change is likely to merge alone. Publishing
   states the final level.
 - **`## Evidence`**: what the pull request must show for a reviewer to believe the

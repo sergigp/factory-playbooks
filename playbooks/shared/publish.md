@@ -83,9 +83,7 @@ Beyond what every playbook receives:
    - The proposal's **manual checks for the reviewer**, as a checklist.
    - **Complexity**: one line, `**Level:** low / medium / high · <what makes it so>`.
      The level is how hard the change is to review, not a verdict. Start from the
-     proposal's estimate and correct it by what was actually built. If the repository
-     has a `REVIEW.md` that defines the levels, use its definition and name the
-     criterion that applies.
+     proposal's estimate and correct it by what was actually built.
    - **Deploy steps**: only if someone must do something by hand to ship the change
      (a query, a script, a flag, an environment variable, an external service). One
      numbered checkbox per action, in the order to run them: when to run it in bold
