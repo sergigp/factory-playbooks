@@ -47,15 +47,15 @@ not plan from memory: that is a question for a human.
    - **Path comments.** Each block of `## Types & Signatures` starts with its file
      path as a comment, from the repository root in a workspace with several crates
      (`// crates/server/src/domain/widget/widget.rs`).
-   - **Signatures, no bodies.** Each struct and enum whole, with its derives and
-     fields or variants; each value object's constructor; each entity transition;
-     each domain service's struct, `…Api` trait and `new`; each port trait; each
-     use-case error enum and its variants; each handler's signature with its
-     extractors and return type; each request and response DTO; each subscriber's
-     and task handler's signature; each domain event variant with its fields; each
-     CLI command's arguments. A function is written as its signature ending in `;`,
-     even where Rust would need a body. A schema change is a block with the
-     migration's file path and its SQL.
+   - **Signatures, no bodies.** Only what shapes the change: each domain struct and
+     enum with its fields or variants, no derives; each value object's constructor;
+     each entity transition; each domain service's `…Api` trait; each port trait;
+     each use-case error enum and its variants; each domain event variant with its
+     fields. A function is written as its signature ending in `;`, even where Rust
+     would need a body. A schema change is a block with the migration's file path
+     and its SQL. Left to building, by the specs and the conventions: handlers and
+     their extractors, request and response DTOs, subscribers and task handlers,
+     CLI arguments, derives, `new` of a service.
    - **Test Plan groups** map to kinds of test as the `## Test Plan groups` section
      of `rust.md` says, and of `frontend.md` for browser code. Group 1 is listed by
      behaviour, as the contract asks. In a change on both sides, each group lists

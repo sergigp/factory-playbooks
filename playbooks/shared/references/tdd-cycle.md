@@ -8,7 +8,9 @@ code follows.
 ## The walking skeleton task
 
 Create only the structure and wiring the task describes: every type and signature of
-the design's `## Types & Signatures`, in the files it names, wired end to end, plus
+the design's `## Types & Signatures`, in the files it names, wired end to end (what
+the design leaves out, such as an entry point's handler and its request and response
+types, you create as the conventions say), plus
 the fakes for new or changed ports and the test data builders of new or changed
 types.
 

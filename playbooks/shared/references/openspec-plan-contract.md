@@ -84,11 +84,14 @@ read only the first; the rest is the contract building and verification work fro
   Set no other colour and no theme: whatever renders the diagram keeps the rest
   readable. At most about 15 nodes per diagram; split one rather than grow it. The
   diagrams together should not be longer than the rest of the design.
-- **`## Types & Signatures`**: code blocks with the new and changed types and method
-  signatures only, no bodies. Start each block with its file path as a comment, the
-  path chosen by the conventions. These paths say where the change is expected to land: a guide for
-  building and verification, not a limit, and not a list of every file touched. A
-  human should read them in seconds and say "right" or "wrong".
+- **`## Types & Signatures`**: code blocks with the types and signatures that shape
+  the change, no bodies: the ones the playbook lists, and no others. It is not an
+  inventory of everything the change creates: what the specs already fix or the
+  conventions derive is left to building. Start each block with its file path as a
+  comment, the path chosen by the conventions. These paths say where the change is
+  expected to land: a guide for building and verification, not a limit, and not a
+  list of every file touched. A human should read them in seconds and say "right"
+  or "wrong".
 - **`## Call Stack`**: for each main flow, what calls what, top to bottom, with the
   parameters.
 - **`## Test Plan`**: the ordered list of tests, each one a test name in the
@@ -126,8 +129,9 @@ leaving one out leaves no hole. Every task is a checkbox line (`- [ ] <task>`), 
 without a number: a line with no checkbox is not tracked.
 
 1. **`## Walking skeleton`**: one task that creates every type and signature of
-   `## Types & Signatures`, in the files it names, wired end to end (the entry point
-   registered, the dependencies constructed), plus the fakes for new or changed
+   `## Types & Signatures`, in the files it names, and whatever the conventions need
+   around them to wire it end to end (the entry point registered, the dependencies
+   constructed), plus the fakes for new or changed
    ports and the test data builders of new or changed types, with a default for
    each new field, so existing tests still compile. Bodies return trivial fixed
    values, never a "not implemented" error; a schema is a declaration, not a body,
