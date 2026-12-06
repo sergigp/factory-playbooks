@@ -52,8 +52,9 @@ not plan from memory: that is a question for a human.
      function. A schema both sides use is declared once, at its path in the shared
      package; the other side's entries name it and do not repeat it.
    - **Test Plan groups** map to kinds of test as the `## Test Plan groups` section
-     of `backend.md` and of `frontend.md` say. In a change on both sides, each
-     group lists the backend's tests first, then the frontend's.
+     of `backend.md` and of `frontend.md` say. Group 1 is listed by behaviour, as
+     the contract asks. In a change on both sides, each group lists the backend's
+     tests first, then the frontend's.
    - **New dependencies.** A runtime package the change adds is named in `## Review`
      with the alternative it discarded; when the brief does not settle it, it is a
      question. Dev-only packages and `@types/*` are not material.

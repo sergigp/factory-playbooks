@@ -53,12 +53,13 @@ not plan from memory: that is a question for a human.
      use-case error enum and its variants; each handler's signature with its
      extractors and return type; each request and response DTO; each subscriber's
      and task handler's signature; each domain event variant with its fields; each
-     CLI command's arguments. A function is written as its signature ending in `;`, even where Rust
-     would need a body. A schema change is a block with the migration's file path and
-     its SQL.
+     CLI command's arguments. A function is written as its signature ending in `;`,
+     even where Rust would need a body. A schema change is a block with the
+     migration's file path and its SQL.
    - **Test Plan groups** map to kinds of test as the `## Test Plan groups` section
-     of `rust.md` says, and of `frontend.md` for browser code. In a change on both
-     sides, each group lists the Rust tests first, then the frontend's. Test names are
+     of `rust.md` says, and of `frontend.md` for browser code. Group 1 is listed by
+     behaviour, as the contract asks. In a change on both sides, each group lists
+     the Rust tests first, then the frontend's. Test names are
      `it_should_…`, the module path given once per group when it is not obvious
      (`application/http/channels/tests.rs`).
    - **New dependencies.** A crate the change adds to `[dependencies]`, or a feature
