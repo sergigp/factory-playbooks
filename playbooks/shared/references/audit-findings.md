@@ -6,8 +6,9 @@ the factory's words. The playbook that sent you here runs the passes and names t
 conventions, the mutation tool and the checks.
 
 **Goal: minimise the human's cognitive load.** Everything that can be fixed without
-changing behaviour, and that tests protect, is fixed by the audit. Only findings that
-need a judgement call reach a human, each with a risk assessment that makes the
+changing behaviour, and that tests protect, is fixed by the audit. So is every defect
+the audit is sure about, whatever its severity. Only findings that need a judgement
+call reach a human, each with a risk assessment that makes the
 decision fast. Never pad the findings: an honest short list beats a thorough-looking
 one.
 
@@ -19,7 +20,7 @@ the most information and the highest-risk category
 
 | category | lane |
 |---|---|
-| `correctness`, `contract`, `scope-drift`, `flaky-test` | **decide**: behaviour findings, a human judges |
+| `correctness`, `contract`, `scope-drift`, `flaky-test` | **decide**: behaviour findings. The audit fixes the ones it is sure of (section 4); a human judges the rest |
 | `convention`, `simplification` | **auto-fix**: behaviour-preserving, applied if the gates pass |
 | `test-gap` | **auto-test**: a test is added if the behaviour matches the design |
 | `no-contract` | **plan-gap**: the plan is not usable as a contract |
@@ -37,7 +38,7 @@ self_heals:  auto (next run/retry) | manual (restart, re-create, delete) | never
 consequence: <max 2 sentences>
 confidence:  confirmed | plausible
 severity:    <derived, see matrix>
-action:      code-fix | plan-gap | undecided
+action:      code-fix | design-fix | plan-gap | undecided
 ```
 
 - **Trigger is mandatory.** It must be concrete enough to become a failing test. If
@@ -66,9 +67,13 @@ action:      code-fix | plan-gap | undecided
   | L2 | critical | high | low |
   | L1 | high | low | low |
 
-- **Action**: `code-fix` when the design is right and the code is wrong; `plan-gap`
-  when a `contract` or `scope-drift` deviation looks intentional or reasonable (the
-  design missed a case); `undecided` when it could go either way.
+- **Action**: `code-fix` when the design is right and the code is wrong;
+  `design-fix` when a `contract` deviation is only in the how (the specs and the
+  `## Test Plan` hold, the code is reasonable, `## Types & Signatures` or
+  `## Call Stack` is what is out of date); `plan-gap` when the deviation changes
+  what the program does and looks intentional or reasonable (the plan missed a
+  case), which includes every `scope-drift`; `undecided` when it could go either
+  way.
 
 ## 3. Verify the decide lane independently
 
@@ -85,10 +90,30 @@ afterwards.
 
 ## 4. Execute the automatic lanes
 
-They only ever produce behaviour-preserving, test-protected diffs, which is why they
-do not wait for a human.
+**Fix the confirmed defects first.** A known defect does not wait for a human to say
+"fix it". A decide finding is fixed here, at any severity, when all of this holds:
 
-**Auto-test first**, since it raises the coverage the auto-fix gates rely on. Follow
+1. **You are sure what is right**: `confidence: confirmed` and `action: code-fix`.
+   The specs, the design or the Test Plan say what the program should do; you are
+   not choosing it.
+2. **A test shows it**: a test that reproduces the trigger fails before the fix.
+3. **The fix is small and inside the change**: no new type, port, dependency,
+   migration or public signature, and no assertion of an existing test changed.
+4. **Still green**: the checks the playbook names pass after it.
+
+Write the test, see it fail, fix, and commit the test with the fix. When a condition
+fails, the finding is `needs-decision`, and its risk says which condition failed. A
+`scope-drift` or `flaky-test` finding, and any with action `plan-gap` or `undecided`,
+always is: those are choices about what the program should do, not defects.
+
+A `design-fix` finding is settled here too: correct `design.md` to what the code
+does, as "When the plan turns out wrong" of the plan's contract says, with its
+`Decided in verification` line, and commit it. No test and no code change.
+
+The other two lanes only ever produce behaviour-preserving, test-protected diffs,
+which is why they do not wait for a human either.
+
+**Auto-test next**, since it raises the coverage the auto-fix gates rely on. Follow
 the testing conventions. For each `test-gap` finding:
 
 - A mutant on logging, a trivial getter or similar non-behaviour: drop it.
@@ -99,7 +124,7 @@ the testing conventions. For each `test-gap` finding:
 
 Commit the added tests.
 
-**Auto-fix next.** Each `convention` or `simplification` finding is applied only if
+**Auto-fix last.** Each `convention` or `simplification` finding is applied only if
 all four gates pass; the first failing gate is noted and the finding skipped:
 
 1. **Protected by tests**: no surviving mutant from the mutation pass (before the
@@ -133,7 +158,8 @@ With `factory finding add`, in the factory's words:
 | auto-fix lane, skipped at a gate | `low` | `conventions` | `left`, with the gate in the summary |
 | auto-test lane, test added | `medium` | `tests` | `fixed` |
 | auto-test lane, could not be killed within the conventions | `medium` | `tests` | `needs-decision` |
-| decide lane, `critical`, `high` or `medium` | from the matrix | see below | `needs-decision` |
+| decide lane, fixed by the audit (the code, or the design for `design-fix`) | from the matrix | see below | `fixed`, summary starts with `[decided]` |
+| decide lane, `critical`, `high` or `medium`, not fixed by the audit | from the matrix | see below | `needs-decision` |
 | decide lane, `low` | `low` | see below | `left` |
 | `no-contract` | `high` | `plan` | `plan-gap` |
 
@@ -143,6 +169,13 @@ With `factory finding add`, in the factory's words:
   than the factory's: `[scope-drift] retries failed imports, which no spec asks for`.
   A `scope-drift` finding is about behaviour nobody planned, never about a file
   being absent from the design.
+- A `[decided]` summary says, in terms of behaviour and not of code, what the
+  program did wrong and what it does now:
+  `[decided] an import that failed halfway was shown as done; it now shows as failed`.
+  Publishing lists these in the pull request, so the human sees what was decided
+  without them.
+- A `needs-decision` summary is written the same way: what the program does wrong,
+  as someone using it would see it.
 - For `needs-decision`, the risk is the assessment in one line:
   `L2 realistic · I3 permanent · self-heals: never · confirmed. Trigger: given …, when …, then …. If left: …`.
 - A `low` decide finding recorded as `left` has no risk field: put the trigger in its

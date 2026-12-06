@@ -40,11 +40,21 @@ the change, secrets, other repositories).
    | The comment is… | Outcome | What you do |
    |---|---|---|
    | New scope, from anyone: something the plan never covered ("we should also…") | `follow-up` | Change nothing. The factory creates a backlog task from it. |
+   | A defect report, from anyone (a person, a bot, an AI reviewer), that you confirm: the specs or the archived plan say what is right, and a test you write reproduces it and fails | `done` | Fix it without asking, as "A confirmed defect" below says. |
    | A question, a disagreement, a request you can read two ways, or any request from a person without write access | `question` | `factory question add`, with the readings and your recommendation. Change nothing for it. |
    | An explicit request from a person with write access, also one that changes a spec | `done` | Make the change. |
    | From a bot or an AI reviewer, and it would change behaviour or a spec | `finding` | `factory finding add`. Change nothing for it. |
    | From a bot, about style or a mechanical defect that changes no behaviour | `done` | Make the change. |
 
+   - **A confirmed defect** is fixed here, whoever reported it and whatever its
+     severity, like verification fixes the defects it is sure of: the failing test
+     first, then the smallest fix, with no new type, port, dependency, migration or
+     public signature, and no assertion of an existing test changed. Add one line
+     to the body's **Decided by the agent**, in terms of behaviour: what the
+     program did wrong and what it does now. When you cannot confirm it (no test
+     reproduces it, the specs do not say what is right, or the fix is not small),
+     it is not this row: go on down the table, where a person's report is a
+     `question` and a bot's is a `finding`.
    - **A behaviour change is built like in building**: a failing test first, then the
      code. Follow the conventions of the language playbook.
    - **A spec change** goes in `openspec/specs/` and in the archived change's
@@ -65,12 +75,13 @@ the change, secrets, other repositories).
 
 7. **Update the pull request's body**, as "Write the body" of `../publish.md` says: it
    describes the current state of the whole pull request, never what changed in this
-   round. Update **What changes**, **How I verified it**, **Complexity**,
+   round. Update **What**, **Complexity**, **Decided by the agent**, **Evidence**,
    **Deploy steps** and **Rollback** when they changed. Keep what someone else wrote
    and the boxes someone already checked.
 
 8. **Answer each comment on GitHub**, in its thread: one or two sentences with what you
-   did and the commit, or why you did not change anything (the question, the
+   did and a link to the commit that did it
+   (`https://github.com/<owner>/<repo>/commit/<sha>`, after the push), or why you did not change anything (the question, the
    follow-up, the finding). Resolve the thread only for `done` comments from bots;
    a person resolves their own threads.
 
@@ -97,7 +108,8 @@ The pull request's body describes its current state, and the report carries its 
 ## When to stop for a human
 
 - Any comment with outcome `question`.
-- A rebase conflict where both sides cannot be kept.
+- A rebase conflict where both sides cannot be kept and you cannot tell which
+  behaviour is right.
 - CI that stays red: a failure you cannot reproduce, one whose cause is outside the
   change, or a job that is still flaky after one more run.
 

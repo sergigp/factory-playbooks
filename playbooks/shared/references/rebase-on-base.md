@@ -18,17 +18,26 @@ pushes: the playbook that follows it does.
    - `git rebase --continue` after each commit. Never `git rebase --skip`, and never
      take one side whole (`--ours`, `--theirs`) unless it already contains the other
      side's change.
-5. **When both sides cannot be kept, stop and ask a human.** That happens when the
-   base branch removed or changed behaviour the task depends on, or when keeping both
-   would change what the specs say. `git rebase --abort` first, so the branch is left
-   as it was.
+5. **When both sides cannot be kept, decide which behaviour is right.** The specs,
+   the task's plan and the base branch's commits and their messages usually say it:
+   the base branch replaced on purpose something the task only touched in passing
+   (keep the base branch's behaviour and adapt the task's code to it), or the task
+   exists to change exactly that behaviour (keep the task's). Resolve it and go on.
+
+   **Ask a human only when you cannot tell which behaviour is the right one.**
+   `git rebase --abort` first, so the branch is left as it was. Write the question
+   in terms of behaviour, not of code: what the program does on each side, as
+   someone using it would see it, what each choice gains and loses, and the one you
+   recommend. No file, function or line: a human must be able to answer without
+   opening the diff.
 6. **Run the checks again**: the build, test and lint commands
    (`factory config --json` shows them).
    - Fix a red result only when the integration with the base branch caused it (a
      renamed symbol, a changed signature, a moved file) and the fix does not change
      behaviour. Commit it on its own as `fix: adapt to <base-branch>`.
-   - Anything else is a question for a human.
+   - Anything else is a question for a human, asked the same way: what behaviour
+     broke, not which test or line.
 
-If conflicts were resolved by hand (step 4 changed code, not only specs), say so in the
-phase's summary: the factory and the reviewer must know that the merged result is new
-code.
+If conflicts were resolved by hand (steps 4 or 5 changed code, not only specs), say
+so in the phase's summary, with each behaviour you chose in step 5 and why: the
+factory and the reviewer must know that the merged result is new code.

@@ -140,16 +140,8 @@ Beyond what every playbook receives:
 
    b. **Convention-adherence**: read `references/typescript.md` whole, and
       `backend.md` or `frontend.md` for the side each changed file is on, and check
-      the changed files against them. Backend: layering; file naming (kebab-case, one concept per
-      file, no barrels or generic names); export ordering; the interface and factory
-      layout of domain services; value objects as schemas; immutable entity
-      transitions; `Result` for domain errors and thrown exceptions for
-      infrastructure failures; port and repository conventions; the shape of route
-      handlers; the testing rules (where a test enters, real persistence, hand-written
-      fakes, no mocking library, whole-value asserts, test naming); functional style.
-      Frontend: where fetching and server state live; logic out of components;
-      accessible names; component tests that fake only the network and find
-      elements as a person does. Zod at every boundary, on both sides. The lists of
+      the changed files against every rule in them, the testing rules included. The
+      conventions are the checklist: nothing is repeated here. The lists of
       deliberate deviations are never a finding. `category: convention`.
 
    c. **Correctness**: read `../shared/references/review-checklist.md` and review the
@@ -192,8 +184,8 @@ Beyond what every playbook receives:
    each decide finding above `low` with a fresh view.
 
 5. **Execute the automatic lanes**, as section 4 of
-   `../shared/references/audit-findings.md` says: auto-test first, then auto-fix
-   behind its four gates. What is specific to TypeScript:
+   `../shared/references/audit-findings.md` says: the confirmed defects first,
+   then auto-test, then auto-fix behind its four gates. What is specific to TypeScript:
    - Added tests follow the testing rules of the conventions for their side: an
      acceptance test through the adapter by default on the backend, a component
      test through the screen by default on the frontend, named
@@ -219,7 +211,8 @@ its lane; the added tests and the applied fixes are committed. In short:
 | Convention or simplification, stopped at a gate | `left` |
 | Test gap, test added | `fixed` |
 | Test gap that cannot be closed within the conventions | `needs-decision` |
-| Behaviour finding, `medium` or above | `needs-decision` |
+| Behaviour finding the audit is sure of, any severity, fixed with its test | `fixed` |
+| Behaviour finding, `medium` or above, not fixed by the audit | `needs-decision` |
 | Behaviour finding, `low`, or a defect the change did not introduce | `left` |
 | The plan is not usable as a contract | `plan-gap` |
 
@@ -235,4 +228,6 @@ as the last section of that reference says, without running the passes again.
 - A reference of this playbook cannot be read.
 
 A `plan-gap` finding ends the audit at once and the phase as a plan gap (step 1).
-This playbook never edits `design.md`, `tasks.md` or the specs.
+This playbook never edits `tasks.md`, the specs or the design's `## Test Plan`. It
+corrects `## Types & Signatures` and `## Call Stack` only for a `design-fix`
+finding, as `../shared/references/audit-findings.md` says.

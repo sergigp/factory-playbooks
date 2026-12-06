@@ -202,6 +202,21 @@ lint = "cargo clippy --locked --all-targets --all-features -- -D warnings"
 - **Allowed tools.** `cargo` covers `cargo add`, `cargo fmt` and `cargo mutants`.
   When the commands run a script instead of cargo, add `Bash(cargo *)` to
   `allowed_tools`.
+- **Subagents and cheaper models in verification.** The audit runs its passes as
+  subagents, each on the model its table names (sonnet for the mechanical passes,
+  opus where bugs are found), only when its agent may start them. The default
+  `allowed_tools` do not let it, so it does every pass itself on the phase's model.
+  To turn them on, give verification its own list with `"Agent"` in it; a phase's
+  list replaces `[agent]`'s, so repeat the rest:
+
+  ```toml
+  [verification.agent]
+  allowed_tools = ["Read", "Edit", "Write", "Glob", "Grep", "Agent",
+                   "Bash(git *)", "Bash(gh *)", "Bash(factory *)", "Bash(openspec *)"]
+  ```
+
+  The blunt alternative is `model = "sonnet"` in `[verification.agent]`: the whole
+  audit runs on it, the correctness pass included.
 - **Mutation testing** needs [cargo-mutants](https://mutants.rs) on the machine
   (`cargo install --locked cargo-mutants`), not in the project. Without it the audit
   still runs, applies no automatic fix and says so in a finding.

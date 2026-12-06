@@ -1,7 +1,7 @@
 ---
 name: rust/revise
 phase: revise
-description: Answers what happened to a published Rust pull request: rebases it, fixes red CI, and answers review comments, then reports the pull request's risk again.
+description: Answers what happened to a published Rust pull request. It rebases it, fixes red CI, and answers review comments, then reports the pull request's risk again.
 ---
 
 # rust/revise

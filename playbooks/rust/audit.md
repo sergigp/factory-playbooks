@@ -140,20 +140,13 @@ Beyond what every playbook receives:
       do not match, calls that do not happen, calls that happen but are not in the
       call stack, types, variants or fields missing or renamed. `category: contract`.
 
-   b. **Convention-adherence**: read `references/rust.md` whole (and the TypeScript
-      conventions for browser code the change touches) and check the changed files
-      against it: layering and where each file lives; file naming (snake_case, one
-      concept per file, no generic names, `<implementation>_<port>.rs` for
-      repositories); fn ordering; the four-block layout of domain services; value
-      objects with a validating constructor and the shared `ValidationError`;
-      immutable entity transitions and their names; use-case error enums in
-      `errors.rs`; ports returning `anyhow::Result` with entities; handlers that
-      extract only their services, return typed results and map each error variant
-      with no catch-all; blocking work off the async runtime; flat response DTOs; the
-      testing rules (where a test enters and where it lives, real persistence,
-      hand-written fakes, no mocking crate, whole-value asserts, `it_should_…` names,
-      module layout); functional style. The list of deliberate deviations is never a
-      finding. `category: convention`.
+   b. **Convention-adherence**: read `references/rust.md` whole and check the
+      changed Rust files against every rule in it, the testing rules included. When
+      the patch has TypeScript browser code, read
+      `../typescript/references/typescript.md` and
+      `../typescript/references/frontend.md` whole and check that code against them.
+      The conventions are the checklist: nothing is repeated here. The lists of
+      deliberate deviations are never a finding. `category: convention`.
 
    c. **Correctness**: read `../shared/references/review-checklist.md` and review the
       patch for bugs with its correctness list. Also flag what the compiler was told
@@ -202,8 +195,8 @@ Beyond what every playbook receives:
    each decide finding above `low` with a fresh view.
 
 5. **Execute the automatic lanes**, as section 4 of
-   `../shared/references/audit-findings.md` says: auto-test first, then auto-fix
-   behind its four gates. What is specific to Rust:
+   `../shared/references/audit-findings.md` says: the confirmed defects first,
+   then auto-test, then auto-fix behind its four gates. What is specific to Rust:
    - Added tests follow the testing rules of `references/rust.md`: an acceptance test
      through the handler, subscriber or task by default, in the adapter's `tests.rs`
      or `#[cfg(test)] mod tests`, named `it_should_<behaviour>[_if_<condition>]`. For
@@ -231,7 +224,8 @@ its lane; the added tests and the applied fixes are committed. In short:
 | Convention or simplification, stopped at a gate | `left` |
 | Test gap, test added | `fixed` |
 | Test gap that cannot be closed within the conventions | `needs-decision` |
-| Behaviour finding, `medium` or above | `needs-decision` |
+| Behaviour finding the audit is sure of, any severity, fixed with its test | `fixed` |
+| Behaviour finding, `medium` or above, not fixed by the audit | `needs-decision` |
 | Behaviour finding, `low`, or a defect the change did not introduce | `left` |
 | The plan is not usable as a contract | `plan-gap` |
 
@@ -247,4 +241,6 @@ as the last section of that reference says, without running the passes again.
 - A reference of this playbook cannot be read.
 
 A `plan-gap` finding ends the audit at once and the phase as a plan gap (step 1).
-This playbook never edits `design.md`, `tasks.md` or the specs.
+This playbook never edits `tasks.md`, the specs or the design's `## Test Plan`. It
+corrects `## Types & Signatures` and `## Call Stack` only for a `design-fix`
+finding, as `../shared/references/audit-findings.md` says.

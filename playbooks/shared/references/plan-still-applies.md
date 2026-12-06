@@ -18,7 +18,7 @@ building on it, rebase and check that what it describes is still true.
    requirement that is no longer in `openspec/specs/`.
 
 5. **What the plan names is still there.** From `design.md` (`## Types & Signatures`,
-   `## Call Stack`) and the proposal's `## Impact`, list the files, modules, types,
+   `## Call Stack`), list the files, modules, types,
    functions, routes and tables the plan builds on. For each,
    `git diff $old origin/<base-branch> -- <paths>` and read what changed:
    - Unrelated to what the plan uses (other functions in the same file, formatting,
@@ -35,7 +35,11 @@ building on it, rebase and check that what it describes is still true.
 7. **Decide.**
    - Still applies: go on with building, and say in the summary what landed and why
      it does not affect the plan, in one line.
-   - No longer applies: end the phase as a plan gap. The reason names each problem
-     with the commit that caused it and what in the plan it breaks, so planning can
-     revise the plan without searching again. Never adapt the plan yourself, and
-     never build around the difference.
+   - No longer applies: end the phase as a plan gap. For each problem the reason
+     says, first and in terms of behaviour, what a human needs to decide: what the
+     program did when the plan was written, what it does now, and what in the plan
+     that breaks or leaves open ("the plan adds a retry to the import, but imports
+     now run in a queue that already retries"). Then, for planning, the commit that
+     caused it and the part of the plan it touches, so the plan can be revised
+     without searching again. Never adapt the plan yourself, and never build around
+     the difference.

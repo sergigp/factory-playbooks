@@ -44,16 +44,18 @@ not plan from memory: that is a question for a human.
    - **Path comments.** Each block of `## Types & Signatures` starts with its file
      path as a comment, from the repository root in a workspace with several
      packages (`// apps/server/src/domain/widget/widget.ts`).
-   - **Signatures, no bodies.** Backend: the Zod schema and type of each value
-     object and entity, each domain service's interface and factory, each port, the
-     errors, and the request and response shapes of each route. Frontend: each
-     endpoint function and its response schema, each query or mutation hook, each
-     new screen's route, the props of each new or changed component, and each `lib/`
-     function. A schema both sides use is declared once, at its path in the shared
-     package; the other side's entries name it and do not repeat it.
+   - **Signatures, no bodies.** Only what shapes the change. Backend: the Zod schema
+     and type of each value object and entity, each domain service's interface, each
+     port, the errors. Frontend: each `lib/` function, and each schema it shares
+     with the backend. A schema both sides use is declared once, at its path in the
+     shared package; the other side's entries name it and do not repeat it. Left to
+     building, by the specs and the conventions: a service's factory, the request
+     and response shapes of a route, endpoint functions and their response schemas,
+     query and mutation hooks, a screen's route, component props.
    - **Test Plan groups** map to kinds of test as the `## Test Plan groups` section
-     of `backend.md` and of `frontend.md` say. In a change on both sides, each
-     group lists the backend's tests first, then the frontend's.
+     of `backend.md` and of `frontend.md` say. Group 1 is listed by behaviour, as
+     the contract asks. In a change on both sides, each group lists the backend's
+     tests first, then the frontend's.
    - **New dependencies.** A runtime package the change adds is named in `## Review`
      with the alternative it discarded; when the brief does not settle it, it is a
      question. Dev-only packages and `@types/*` are not material.

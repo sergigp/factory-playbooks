@@ -18,8 +18,11 @@ description: Rebases the task's branch, archives its OpenSpec change, pushes it,
 
 Beyond what every playbook receives:
 
-- The plan's proposal: the why, its `## Evidence` section (what the pull request must
-  show) and, if present, its `## Manual checks for the reviewer`.
+- The design's `## Review`, for its `Decided while building` and `Decided in
+  verification` lines.
+- The plan's proposal: the why, its `## Complexity` estimate, its `## Evidence`
+  section (what the pull request must show) and, if present, its
+  `## Manual checks for the reviewer`.
 - The verification report: the output of `factory finding list <task> --markdown`.
   Paste it as it is; never write that section by hand.
 - `gh pr view <task>`: shows the pull request if an earlier try of this phase already
@@ -71,19 +74,24 @@ Beyond what every playbook receives:
    repository has it, otherwise `references/pull-request-template.md`. Fill each
    section with facts from the diff, the plan and what you ran; delete the sections
    that do not apply and every HTML comment.
+   The sections, in the template's order:
+   - **What**: what the pull request does, in one or two sentences. Not the commit
+     list.
+   - **Complexity**: one line, `**Level:** low / medium / high · <what makes it so>`.
+     The level is how hard the change is to review, not a verdict. Start from the
+     proposal's estimate and correct it by what was actually built.
    - **Why**: the problem, not the solution, from the proposal. Link the issue or the
      discussion if the proposal names one.
-   - **What changes**: two to five bullets with decisions, trade-offs and non-obvious
-     effects. Not the commit list.
-   - **Evidence**: what "Produce the evidence" produced.
-   - **How I verified it**: the commands you ran and their real result, and what you
-     did not check. Never a check you did not do. Below it, the verification report,
-     pasted with its own heading removed. One section, not two.
-   - The proposal's **manual checks for the reviewer**, as a checklist.
-   - **Complexity**: one line, `**Level:** low / medium / high · <what makes it so>`.
-     The level is how hard the change is to review, not a verdict. If the repository
-     has a `REVIEW.md` that defines the levels, use its definition and name the
-     criterion that applies.
+   - **Decided by the agent**: what was decided with nobody asked, one line each, in
+     terms of behaviour: every finding of the verification report whose summary
+     starts with `[decided]`, every `Decided while building` and `Decided in
+     verification` line of the design's `## Review`, and each behaviour you chose
+     when a rebase conflict could not keep both sides. Leave the section out when
+     there is none.
+   - **Evidence**: what "Produce the evidence" produced. Then, only if the proposal
+     has them, its **manual checks for the reviewer** as a checklist. Last, the
+     verification report, pasted with its own heading removed, folded in a
+     `<details>` block.
    - **Deploy steps**: only if someone must do something by hand to ship the change
      (a query, a script, a flag, an environment variable, an external service). One
      numbered checkbox per action, in the order to run them: when to run it in bold
