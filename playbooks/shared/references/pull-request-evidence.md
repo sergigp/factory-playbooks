@@ -18,9 +18,8 @@ without running the code.
     and response) in code blocks. Trim long outputs to the relevant fields.
   - **Visual change** (pages, emails, copy): screenshots.
   - **Flow** (several steps or an interaction): a short video or GIF.
-  - **Architecture change** (how components call each other, a decision or routing
-    flow, the order of calls, the dependencies between modules): before and after
-    diagrams. Add them to the other evidence; they do not replace it.
+  - **Architecture change** (a decision or routing flow that changes): before and
+    after diagrams. Add them to the other evidence; they do not replace it.
 - No evidence section only when nobody can observe the change outside the tests and
   the architecture does not change (config, CI, docs, tests, a refactor inside one
   component).
@@ -96,19 +95,22 @@ something weaker without saying so.
 
 ## Architecture diagrams
 
-- Pick the diagram for the change: `flowchart TD` with decision nodes for a decision
-  or routing flow; `sequenceDiagram` for the order of messages between components;
-  `flowchart LR` for the structure or dependencies between modules.
+- One kind only: a `flowchart TD` with decision nodes, for a decision or routing
+  flow that changes. The order of calls and the dependencies between modules are
+  not drawn: the plan does not draw them either.
 - Draw a Before diagram and an After diagram with the same node names, one above the
   other. Mermaid does not render inside a table.
 - Mark what is added in green, what is removed in red with a dashed line (in Before
   only) and what changes in amber, and write the legend line above the pair:
 
   ```
-  classDef added fill:#d4f5d4,stroke:#2e7d32
-  classDef changed fill:#fff1c2,stroke:#b58900
-  classDef removed fill:#f8d4d4,stroke:#c62828,stroke-dasharray:4
+  classDef added fill:#d4f5d4,stroke:#2e7d32,color:#000
+  classDef changed fill:#fff1c2,stroke:#b58900,color:#000
+  classDef removed fill:#f8d4d4,stroke:#c62828,stroke-dasharray:4,color:#000
   ```
+
+  Never leave out `color:#000`: without it a dark theme draws white text on the
+  light fills. Set no other colour and no theme.
 - For a new flow with no "before", draw only After, with all of it marked as added.
 - Draw only the affected part, with about 12 nodes at most. One pair for each
   affected flow.
