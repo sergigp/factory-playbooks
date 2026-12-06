@@ -18,6 +18,8 @@ description: Rebases the task's branch, archives its OpenSpec change, pushes it,
 
 Beyond what every playbook receives:
 
+- The design's `## Review`, for its `Decided while building` and `Decided in
+  verification` lines.
 - The plan's proposal: the why, its `## Complexity` estimate, its `## Evidence`
   section (what the pull request must show) and, if present, its
   `## Manual checks for the reviewer`.
@@ -82,7 +84,8 @@ Beyond what every playbook receives:
      pasted with its own heading removed. One section, not two.
    - **Decided by the agent**: what was decided with nobody asked, one line each, in
      terms of behaviour: every finding of the verification report whose summary
-     starts with `[decided]`, and each behaviour you chose when a rebase conflict
+     starts with `[decided]`, every `Decided while building` and `Decided in
+     verification` line of the design's `## Review`, and each behaviour you chose when a rebase conflict
      could not keep both sides. Leave the section out when there is none.
    - The proposal's **manual checks for the reviewer**, as a checklist.
    - **Complexity**: one line, `**Level:** low / medium / high · <what makes it so>`.

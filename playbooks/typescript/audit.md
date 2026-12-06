@@ -228,4 +228,6 @@ as the last section of that reference says, without running the passes again.
 - A reference of this playbook cannot be read.
 
 A `plan-gap` finding ends the audit at once and the phase as a plan gap (step 1).
-This playbook never edits `design.md`, `tasks.md` or the specs.
+This playbook never edits `tasks.md`, the specs or the design's `## Test Plan`. It
+corrects `## Types & Signatures` and `## Call Stack` only for a `design-fix`
+finding, as `../shared/references/audit-findings.md` says.

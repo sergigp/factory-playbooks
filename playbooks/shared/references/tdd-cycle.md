@@ -22,8 +22,8 @@ types.
 - No new tests and no new behaviour.
 - Done when the project builds and every existing test passes.
 - If building it shows that the design's types, signatures or call stack are wrong,
-  that is a plan gap, except for the corrections the playbook lets building make
-  itself.
+  correct the design as "When the plan turns out wrong" of the plan's contract
+  says. It is a plan gap only when what the program does would change.
 
 ## What a behaviour is
 

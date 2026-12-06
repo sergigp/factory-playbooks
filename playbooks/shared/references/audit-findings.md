@@ -38,7 +38,7 @@ self_heals:  auto (next run/retry) | manual (restart, re-create, delete) | never
 consequence: <max 2 sentences>
 confidence:  confirmed | plausible
 severity:    <derived, see matrix>
-action:      code-fix | plan-gap | undecided
+action:      code-fix | design-fix | plan-gap | undecided
 ```
 
 - **Trigger is mandatory.** It must be concrete enough to become a failing test. If
@@ -67,9 +67,13 @@ action:      code-fix | plan-gap | undecided
   | L2 | critical | high | low |
   | L1 | high | low | low |
 
-- **Action**: `code-fix` when the design is right and the code is wrong; `plan-gap`
-  when a `contract` or `scope-drift` deviation looks intentional or reasonable (the
-  design missed a case); `undecided` when it could go either way.
+- **Action**: `code-fix` when the design is right and the code is wrong;
+  `design-fix` when a `contract` deviation is only in the how (the specs and the
+  `## Test Plan` hold, the code is reasonable, `## Types & Signatures` or
+  `## Call Stack` is what is out of date); `plan-gap` when the deviation changes
+  what the program does and looks intentional or reasonable (the plan missed a
+  case), which includes every `scope-drift`; `undecided` when it could go either
+  way.
 
 ## 3. Verify the decide lane independently
 
@@ -101,6 +105,10 @@ Write the test, see it fail, fix, and commit the test with the fix. When a condi
 fails, the finding is `needs-decision`, and its risk says which condition failed. A
 `scope-drift` or `flaky-test` finding, and any with action `plan-gap` or `undecided`,
 always is: those are choices about what the program should do, not defects.
+
+A `design-fix` finding is settled here too: correct `design.md` to what the code
+does, as "When the plan turns out wrong" of the plan's contract says, with its
+`Decided in verification` line, and commit it. No test and no code change.
 
 The other two lanes only ever produce behaviour-preserving, test-protected diffs,
 which is why they do not wait for a human either.
@@ -150,7 +158,7 @@ With `factory finding add`, in the factory's words:
 | auto-fix lane, skipped at a gate | `low` | `conventions` | `left`, with the gate in the summary |
 | auto-test lane, test added | `medium` | `tests` | `fixed` |
 | auto-test lane, could not be killed within the conventions | `medium` | `tests` | `needs-decision` |
-| decide lane, fixed by the audit | from the matrix | see below | `fixed`, summary starts with `[decided]` |
+| decide lane, fixed by the audit (the code, or the design for `design-fix`) | from the matrix | see below | `fixed`, summary starts with `[decided]` |
 | decide lane, `critical`, `high` or `medium`, not fixed by the audit | from the matrix | see below | `needs-decision` |
 | decide lane, `low` | `low` | see below | `left` |
 | `no-contract` | `high` | `plan` | `plan-gap` |

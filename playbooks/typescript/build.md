@@ -99,9 +99,11 @@ Beyond what every playbook receives:
      `tdd-cycle.md` says which tests run when, and the cycle's last run is the proof.
      Run the typecheck with it: the test runner alone does not prove the code
      compiles.
-   - **Dependencies**: add a package only when the design names it, with the package
-     manager and the lockfile committed in the same commit. A package the task needs
-     and the design does not name is a plan gap.
+   - **Dependencies**: add a package with the package manager, and commit the
+     lockfile in the same commit. A package the task needs and the design does not
+     name: add it when it is the obvious, widely used one for the job, with a
+     `Decided while building` line in the design's `## Review`; with more than one
+     reasonable choice, it is a question for a human.
    - **Generated or migrated things** (a database migration, generated types): create
      them with the project's own script when it has one, never by hand.
 
@@ -168,13 +170,11 @@ many, as `../shared/references/tdd-cycle.md` says.
   to drop, narrow, defer or accept an exception to specified behaviour to get
   through: a plan gap. Never narrow it silently and never work around it.
 - **The design's types, signatures or call stack turn out to be wrong** while
-  building: a plan gap, unless the difference is only in how the type is written.
-  Then correct it yourself: a `readonly`, a generic parameter or its constraint, a type
-  import, an inferred type the design wrote out by hand. The names, the data that goes in and comes
-  out, the errors and the call stack stay as designed. Correct the block in
-  `design.md`'s `## Types & Signatures` in the same commit as the code, so the
-  contract stays true, and list each correction in your summary. In doubt, it is a
-  plan gap.
+  building: correct them yourself, as "When the plan turns out wrong" of the plan's
+  contract says, when the specs and the `## Test Plan` still hold. A difference
+  only in how a type is written (a `readonly`, a generic parameter or its
+  constraint, a type import) needs no `Decided while building` line. It is
+  a plan gap only when the correction changes what the program does.
 - **An error or blocker you cannot resolve** (a missing credential, a service you
   cannot reach, a dependency that does not install): a question for a human, saying
   what you tried.

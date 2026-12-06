@@ -178,3 +178,23 @@ request: publishing does that.
   to planning.
 - Publishing reads the proposal's `## Complexity`, `## Evidence` and
   `## Manual checks for the reviewer`.
+
+## When the plan turns out wrong
+
+Building and verification find the plan wrong in two ways, and only one of them
+sends the task back to planning.
+
+- **What the program should do is open**: a spec scenario or a test of
+  `## Test Plan` cannot be true as written, behaviour is needed that no spec
+  describes, or the plan no longer applies to the base branch. That is a **plan
+  gap**: stop, the task goes back to planning and a human decides. Never decide it
+  yourself and never build around it.
+- **Only the how is off**: the specs and the `## Test Plan` still hold, but
+  `## Types & Signatures` or `## Call Stack` is wrong or incomplete (a signature, a
+  name, a missing type, a call in another place, a dependency nobody named). That
+  is **not** a plan gap. Correct `design.md` yourself, in the same commit as the
+  code, and add one line to `## Review`: `Decided while building: <X, not Y, and
+  why>` (`Decided in verification: …` there). Publishing lists those lines in the
+  pull request. Never touch the specs, `## Test Plan` or a ticked task this way.
+
+In doubt about which of the two it is, it is a plan gap.

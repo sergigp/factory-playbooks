@@ -111,10 +111,11 @@ Beyond what every playbook receives:
      says which tests run when, and the cycle's last run is the proof. `cargo test`
      compiles the test targets too, so no separate build is needed. Run `cargo fmt`
      before each commit.
-   - **Dependencies**: add a crate, or a feature of one, only when the design names
-     it, with `cargo add`, and commit `Cargo.toml` and `Cargo.lock` in the same
-     commit. A crate the task needs and the design does not name is a plan gap. A
-     dev-dependency the tests need is fine.
+   - **Dependencies**: add a crate, or a feature of one, with `cargo add`, and commit `Cargo.toml` and `Cargo.lock` in the same
+     commit. A crate the task needs and the design does not name: add it when it
+     is the obvious, widely used one for the job, with a `Decided while building`
+     line in the design's `## Review`; with more than one reasonable choice, it is a
+     question for a human. A dev-dependency the tests need is fine.
    - **Generated or migrated things** (a migration, a query cache such as sqlx's
      `.sqlx/`, generated code): create them with the project's own mechanism or
      script, never by hand. Never edit a migration that is already on the base
@@ -189,14 +190,12 @@ many, as `../shared/references/tdd-cycle.md` says.
   to drop, narrow, defer or accept an exception to specified behaviour to get
   through: a plan gap. Never narrow it silently and never work around it.
 - **The design's types, signatures or call stack turn out to be wrong** while
-  building: a plan gap, unless the difference is only in how the type is written.
-  Then correct it yourself: a borrow where the design has an owned value or the reverse
-  (`&str` and `String`), a lifetime, a derive, a trait bound (`Send + Sync`,
-  `'static`), a generic where the design has `impl Trait`. The names, the data that goes in and comes
-  out, the errors and the call stack stay as designed. Correct the block in
-  `design.md`'s `## Types & Signatures` in the same commit as the code, so the
-  contract stays true, and list each correction in your summary. In doubt, it is a
-  plan gap.
+  building: correct them yourself, as "When the plan turns out wrong" of the plan's
+  contract says, when the specs and the `## Test Plan` still hold. A difference
+  only in how a type is written (a borrow where the design has an owned value or the
+  reverse, a lifetime, a derive, a trait bound, a generic where the design has
+  `impl Trait`) needs no `Decided while building` line. It is
+  a plan gap only when the correction changes what the program does.
 - **An error or blocker you cannot resolve** (a missing credential, a service you
   cannot reach, a crate that does not build, a toolchain that does not install): a
   question for a human, saying what you tried.
