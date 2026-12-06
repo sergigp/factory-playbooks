@@ -12,7 +12,7 @@ description: Rebases the task's branch, archives its OpenSpec change, pushes it,
 - Any language.
 - Any plan format whose proposal says which evidence the pull request must carry.
   With an OpenSpec plan, that is `openspec/changes/<task>/proposal.md`, or
-  `openspec/changes/archive/<date>-<task>/proposal.md` once step 2 archived it.
+  `openspec/changes/archive/<date>-<task>/proposal.md` once it is archived.
 
 ## Inputs
 
@@ -24,7 +24,7 @@ Beyond what every playbook receives:
   Paste it as it is; never write that section by hand.
 - `gh pr view <task>`: shows the pull request if an earlier try of this phase already
   opened it.
-- Three references, by a path relative to this file. Read each one whole at the step
+- References, by a path relative to this file. Read each one whole at the step
   that names it:
   - `references/rebase-on-base.md`: bringing the branch up to date and resolving
     conflicts.
@@ -38,7 +38,9 @@ Beyond what every playbook receives:
 ## Steps
 
 1. **Bring the branch up to date.** Read `references/rebase-on-base.md` and follow
-   its steps 1 to 6. Push comes later, at step 3, after the archive.
+   it. When it runs the checks again, also run the checks of the building phase,
+   unless an earlier try already archived the change: they need the change in
+   `openspec/changes/<task>/`. Do not push yet: the archive comes first.
 
 2. **Archive the change**, only with an OpenSpec plan.
    - Skip this step if `openspec/changes/<task>/` is gone and
@@ -49,9 +51,7 @@ Beyond what every playbook receives:
      `openspec/changes/archive/<date>-<task>/`. Never use `--no-validate` or
      `--skip-specs`.
    - Commit the result on its own, with nothing else in the commit:
-     `chore(openspec): archive <task>`. From here on the change stays archived:
-     revise edits `openspec/specs/` and the archived folder directly, never
-     un-archives.
+     `chore(openspec): archive <task>`.
    - If the archive fails (validation, or a delta that no longer applies to the
      current specs), stop and ask a human. Never edit the specs or the change to
      make it pass.
@@ -75,7 +75,7 @@ Beyond what every playbook receives:
      discussion if the proposal names one.
    - **What changes**: two to five bullets with decisions, trade-offs and non-obvious
      effects. Not the commit list.
-   - **Evidence**: from step 4.
+   - **Evidence**: what "Produce the evidence" produced.
    - **How I verified it**: the commands you ran and their real result, and what you
      did not check. Never a check you did not do. Below it, the verification report,
      pasted with its own heading removed. One section, not two.
@@ -140,9 +140,8 @@ Beyond what every playbook receives:
 
 ## Results
 
-The branch is rebased on the base branch, pushed and at the local commit. With an
-OpenSpec plan, the change is archived in its own commit. The pull request is open against the
-base branch with its description, evidence and verification report, and CI is green.
+The pull request is open against the base branch, from a rebased and pushed branch
+with the OpenSpec change archived, and CI is green.
 
 Never a draft, never a second pull request, never a merge: the factory merges when
 the route allows it.
@@ -151,9 +150,5 @@ the route allows it.
 
 - No remote, or no permission to push or to open the pull request.
 - Evidence that cannot be produced, or cannot be attached.
-- A rebase conflict where both sides cannot be kept.
-- Checks that go red after the rebase for a reason that is not the integration with the
-  base branch, or whose fix would change behaviour.
-- `openspec archive` fails.
-- CI that stays red for a reason that is not mechanical.
-- A reference of this playbook cannot be read.
+- Whatever a step or a reference calls a question for a human: a rebase conflict or
+  red checks it cannot settle, a failed archive, CI that stays red.

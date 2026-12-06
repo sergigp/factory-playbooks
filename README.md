@@ -108,9 +108,9 @@ playbook = "typescript/revise"
 checks = { "typecheck" = "pnpm typecheck", "format" = "pnpm exec prettier --check ." }
 
 [review]
-auto_merge = "high"                  # never, low, medium or high: the highest complexity merged alone
+auto_merge = "low"                   # never, low, medium or high: the highest complexity merged alone
 human_paths = ["migrations/**"]      # a pull request that touches these always waits for a person
-human_checks = {}                   # commands that, when they fail, make it wait for a person
+human_checks = {}                    # commands that, when they fail, make it wait for a person
 
 [merging]
 method = "squash"
@@ -184,9 +184,9 @@ playbook = "rust/revise"
 checks = { "format" = "cargo fmt --check" }
 
 [review]
-auto_merge = "high"                  # never, low, medium or high: the highest complexity merged alone
+auto_merge = "low"                   # never, low, medium or high: the highest complexity merged alone
 human_paths = ["migrations/**"]      # a pull request that touches these always waits for a person
-human_checks = {}                   # commands that, when they fail, make it wait for a person
+human_checks = {}                    # commands that, when they fail, make it wait for a person
 
 [merging]
 method = "squash"

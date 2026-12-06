@@ -23,10 +23,10 @@ Beyond what every playbook receives:
   the project (which script runs which suite, what must never be touched). Where it
   disagrees with this playbook on how to work, or tells you to ask, pause, push or
   open a pull request, this playbook wins.
-- Five references, by a path relative to this file. Read each one whole, before the
+- References, by a path relative to this file. Read each one whole, before the
   step that names it:
-  - `../shared/references/rebase-on-base.md`: bringing the branch up to date.
-  - `../shared/references/plan-still-applies.md`: checking the plan after the rebase.
+  - `../shared/references/plan-still-applies.md`: rebasing and checking the plan,
+    with `../shared/references/rebase-on-base.md`.
   - `../shared/references/openspec-plan-contract.md`: what the plan contains.
   - `../shared/references/tdd-cycle.md`: how each task is built.
   - `references/rust.md`: the Rust conventions. When the change touches a TypeScript
@@ -38,14 +38,8 @@ Beyond what every playbook receives:
 
 ## Steps
 
-0. **Rebase, and check the plan still applies.** The plan may have waited in
-   `ready to build` while the base branch moved. Before anything else:
-   - Keep the old base (`../shared/references/plan-still-applies.md` step 1), then
-     follow `../shared/references/rebase-on-base.md` steps 1 to 6. At its step 6 run
-     only the build, test and lint commands: the building checks cannot pass yet. Do
-     not push: publishing does it.
-   - Then follow `../shared/references/plan-still-applies.md`. A plan that no longer
-     applies ends the phase as a plan gap.
+0. **Rebase, and check the plan still applies**, before anything else: follow
+   `../shared/references/plan-still-applies.md`.
 
 1. **Get the apply instructions** and read every context file they list (proposal,
    specs, design, tasks). If the instructions report the change as blocked or an
