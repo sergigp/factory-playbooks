@@ -31,6 +31,12 @@ Add as many blocks as the change needs. Delete this section if nobody can observ
 
 -
 
+## 🤖 Decided by the agent
+
+<!-- What the agent decided with nobody asked, one line each, in terms of behaviour: defects it fixed in verification, behaviour it chose in a rebase conflict. Delete this section if there is none. -->
+
+-
+
 ## 🧩 Complexity
 
 <!-- How hard the change is to review, and what makes it so: "medium · a new endpoint, use case and table". -->

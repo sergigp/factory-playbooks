@@ -80,6 +80,10 @@ Beyond what every playbook receives:
    - **How I verified it**: the commands you ran and their real result, and what you
      did not check. Never a check you did not do. Below it, the verification report,
      pasted with its own heading removed. One section, not two.
+   - **Decided by the agent**: what was decided with nobody asked, one line each, in
+     terms of behaviour: every finding of the verification report whose summary
+     starts with `[decided]`, and each behaviour you chose when a rebase conflict
+     could not keep both sides. Leave the section out when there is none.
    - The proposal's **manual checks for the reviewer**, as a checklist.
    - **Complexity**: one line, `**Level:** low / medium / high · <what makes it so>`.
      The level is how hard the change is to review, not a verdict. Start from the
