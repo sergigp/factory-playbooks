@@ -22,8 +22,10 @@ Beyond what every playbook receives:
   the project (which script runs which suite, what must never be touched). Where it
   disagrees with this playbook on how to work, or tells you to ask, pause, push or
   open a pull request, this playbook wins.
-- Three references, by a path relative to this file. Read each one whole, before the
+- References, by a path relative to this file. Read each one whole, before the
   step that names it:
+  - `../shared/references/plan-still-applies.md`: rebasing and checking the plan,
+    with `../shared/references/rebase-on-base.md`.
   - `../shared/references/openspec-plan-contract.md`: what the plan contains.
   - `../shared/references/tdd-cycle.md`: how each task is built.
   - `references/typescript.md`: the TypeScript conventions common to every side,
@@ -34,6 +36,9 @@ Beyond what every playbook receives:
   human.
 
 ## Steps
+
+0. **Rebase, and check the plan still applies**, before anything else: follow
+   `../shared/references/plan-still-applies.md`.
 
 1. **Get the apply instructions** and read every context file they list (proposal,
    specs, design, tasks). If the instructions report the change as blocked or an
