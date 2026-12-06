@@ -1,17 +1,27 @@
+## 🛠️ What
+
+<!-- What the pull request does, in 1 or 2 sentences. Not the commit list. -->
+
+## 🧩 Complexity
+
+<!-- How hard the change is to review, and what makes it so: "medium · a new endpoint, use case and table". -->
+
+**Level:** low / medium / high · 
+
 ## 🎯 Why
 
 <!-- The problem or goal in 1–3 plain sentences. Link the issue or the discussion. -->
 
-## 🛠️ What changes
+## 🤖 Decided by the agent
 
-<!-- 2–5 bullets with what a reviewer must know. Do not paste the commit list. -->
+<!-- What the agent decided with nobody asked, one line each, in terms of behaviour: defects it fixed in verification, corrections to the design, behaviour it chose in a rebase conflict. Delete this section if there is none. -->
 
 -
 
 ## 📸 Evidence
 
 <!--
-Show the change that "Why" describes, not a side effect of it. For a fix, the "before" with the failure matters most.
+Show the change that "What" describes, not a side effect of it. For a fix, the "before" with the failure matters most.
 Start with one line that tells where each side comes from (base commit, branch, environment, URL or state, shared input). Then the main change first, then scenarios and variants. Each block: a ### heading and one sentence that tells what to look at.
 - Visual change (UI, pages, emails, copies, OG images…): screenshots of desktop (1440 px) and mobile (390 px), before and after, with the same viewport and crop. Emails: render the template with sample params before and after.
 - Flows: a short video or GIF with a visible cursor and clicks, about 1 s of pause after each action, and one sentence with its steps and duration.
@@ -25,23 +35,18 @@ Add as many blocks as the change needs. Delete this section if nobody can observ
 | **Desktop** |        |       |
 | **Mobile**  |        |       |
 
-## ✅ How I verified it
+<!-- Only if the plan has manual checks for the reviewer: a checklist, under this heading. -->
 
-<!-- Commands that you ran and their result, manual checks, and what you did NOT check. -->
+### Manual checks
 
--
+- [ ]
 
-## 🤖 Decided by the agent
+<!-- The verification report, pasted as it is, folded. Delete the block if there is no report. -->
 
-<!-- What the agent decided with nobody asked, one line each, in terms of behaviour: defects it fixed in verification, behaviour it chose in a rebase conflict. Delete this section if there is none. -->
+<details>
+<summary>Verification report</summary>
 
--
-
-## 🧩 Complexity
-
-<!-- How hard the change is to review, and what makes it so: "medium · a new endpoint, use case and table". -->
-
-**Level:** low / medium / high · 
+</details>
 
 ## 🚀 Deploy steps
 

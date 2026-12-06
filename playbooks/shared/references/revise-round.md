@@ -65,7 +65,7 @@ the change, secrets, other repositories).
 
 7. **Update the pull request's body**, as "Write the body" of `../publish.md` says: it
    describes the current state of the whole pull request, never what changed in this
-   round. Update **What changes**, **How I verified it**, **Complexity**,
+   round. Update **What**, **Complexity**, **Decided by the agent**, **Evidence**,
    **Deploy steps** and **Rollback** when they changed. Keep what someone else wrote
    and the boxes someone already checked.
 

@@ -1,7 +1,7 @@
 # Evidence in a pull request
 
 How the Evidence section of a pull request is produced and laid out. The evidence
-proves the change that the "Why" section describes: a reviewer must see that change
+proves the change that the "What" section describes: a reviewer must see that change
 without running the code.
 
 ## What to capture
