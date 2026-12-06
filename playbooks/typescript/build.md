@@ -95,8 +95,10 @@ Beyond what every playbook receives:
      type, no `@ts-ignore` or `@ts-expect-error`, no `eslint-disable`, no parameter
      renamed with `_` only to pass the lint, no `it.skip` or `it.only`. The unused
      parameters of a skeleton disappear when the later tasks use them.
-   - **Every commit typechecks and passes the tests.** Run the typecheck with the
-     suite: the test runner alone does not prove the code compiles.
+   - **Every commit typechecks and passes the fast suite**, never more:
+     `tdd-cycle.md` says which tests run when, and the cycle's last run is the proof.
+     Run the typecheck with it: the test runner alone does not prove the code
+     compiles.
    - **Dependencies**: add a package only when the design names it, with the package
      manager and the lockfile committed in the same commit. A package the task needs
      and the design does not name is a plan gap.
@@ -155,8 +157,8 @@ Beyond what every playbook receives:
 ## Results
 
 The work is complete when every task is ticked, the checks pass and everything is
-committed. When you finish, list every test that passed at once, as
-`../shared/references/tdd-cycle.md` asks.
+committed. When you finish, report the tests that passed at once only if they are
+many, as `../shared/references/tdd-cycle.md` says.
 
 ## When to stop for a human
 

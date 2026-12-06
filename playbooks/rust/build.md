@@ -107,9 +107,10 @@ Beyond what every playbook receives:
      contract test where the conventions put it, no `let _ =` discarding a `Result`.
      A skeleton's unused parameters and dead-code warnings disappear when the later
      tasks use them; clippy is only required to pass at the end.
-   - **Every commit compiles and passes the tests**: `cargo test` compiles the test
-     targets too, so a green fast suite proves the tests build. Run `cargo fmt` before
-     each commit.
+   - **Every commit compiles and passes the fast suite**, never more: `tdd-cycle.md`
+     says which tests run when, and the cycle's last run is the proof. `cargo test`
+     compiles the test targets too, so no separate build is needed. Run `cargo fmt`
+     before each commit.
    - **Dependencies**: add a crate, or a feature of one, only when the design names
      it, with `cargo add`, and commit `Cargo.toml` and `Cargo.lock` in the same
      commit. A crate the task needs and the design does not name is a plan gap. A
@@ -177,8 +178,8 @@ Beyond what every playbook receives:
 ## Results
 
 The work is complete when every task is ticked, the checks pass and everything is
-committed. When you finish, list every test that passed at once, as
-`../shared/references/tdd-cycle.md` asks.
+committed. When you finish, report the tests that passed at once only if they are
+many, as `../shared/references/tdd-cycle.md` says.
 
 ## When to stop for a human
 

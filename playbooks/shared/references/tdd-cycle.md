@@ -18,12 +18,24 @@ types.
   never a "not implemented" error.
 - A schema or a type is a declaration, not a body: create it whole, as the design
   gives it, validation rules included. The tests of those rules then pass at once,
-  which is expected; report them like any other test that did.
+  which is expected.
 - No new tests and no new behaviour.
 - Done when the project builds and every existing test passes.
 - If building it shows that the design's types, signatures or call stack are wrong,
   that is a plan gap, except for the corrections the playbook lets building make
   itself.
+
+## What a behaviour is
+
+One thing the program does that someone outside it can observe and name: an action
+or an input and its outcome, with the variations of that outcome (the edge cases,
+the errors). "Create a channel" is a behaviour; "reject a channel with no name" is
+one of its tests; a layer, a type or a function is neither. It is what a task of
+`## Behaviour` names, with the tests below it.
+
+It is also the unit of work: its tests are written, seen failing and made to pass
+together, the suite runs once per behaviour and not once per test, and it ends in
+one commit.
 
 ## Each behaviour or adapter task is exactly one red-green-refactor cycle
 
@@ -62,6 +74,7 @@ service). The playbook says which commands are which.
 
 | When | Run |
 |---|---|
+| Every cycle, at red | Only the tests the task names. |
 | Every cycle, at green and again at refactor | The whole fast suite. Plus the cycle's own tests when they are slow ones. |
 | At the end of each section of `tasks.md` (the skeleton, the behaviours, each adapter group) | The slow specs that exercise what the section changed: the routes, screens, commands or adapters it touched. None exist yet: nothing more to run. |
 | At the end of the build, before the last commit | Every suite, slow ones included. |
@@ -82,12 +95,16 @@ name; do not disable it.
 - The tick goes in the same commit as the work: never a commit that only ticks a box.
   A task with nothing to commit but its tick (a check you ran) is ticked in the next
   commit, or in one last commit for the remaining ticks.
-- Every commit builds and passes the tests. The lint is only required to pass at the
+- Every commit builds and passes the fast suite. The run at green, or at refactor
+  when there was one, is the proof: do not run the tests again to commit, and never
+  the slow suites for a commit. The lint is only required to pass at the
   end: a skeleton with fixed-value bodies leaves parameters and cases unused until
   the tasks that use them, so intermediate commits may fail it. Do not silence those
   warnings; the later tasks remove them.
 
 ## What to report when you finish
 
-The name of every test that passed at once, so that whoever verifies knows which
-tests were never seen failing.
+Tests that passed at once, only when they are many: more than about a quarter of the
+tests the build added, not counting the tests of a schema's rules and the end-to-end
+tests, which are expected to. That many is a sign that code was written before its
+test: say how many, and name them. A few is normal and is not reported.

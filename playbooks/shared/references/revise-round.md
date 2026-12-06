@@ -97,7 +97,8 @@ The pull request's body describes its current state, and the report carries its 
 ## When to stop for a human
 
 - Any comment with outcome `question`.
-- A rebase conflict where both sides cannot be kept.
+- A rebase conflict where both sides cannot be kept and you cannot tell which
+  behaviour is right.
 - CI that stays red: a failure you cannot reproduce, one whose cause is outside the
   change, or a job that is still flaky after one more run.
 
