@@ -18,8 +18,9 @@ description: Rebases the task's branch, archives its OpenSpec change, pushes it,
 
 Beyond what every playbook receives:
 
-- The plan's proposal: the why, its `## Evidence` section (what the pull request must
-  show) and, if present, its `## Manual checks for the reviewer`.
+- The plan's proposal: the why, its `## Complexity` estimate, its `## Evidence`
+  section (what the pull request must show) and, if present, its
+  `## Manual checks for the reviewer`.
 - The verification report: the output of `factory finding list <task> --markdown`.
   Paste it as it is; never write that section by hand.
 - `gh pr view <task>`: shows the pull request if an earlier try of this phase already
@@ -81,7 +82,8 @@ Beyond what every playbook receives:
      pasted with its own heading removed. One section, not two.
    - The proposal's **manual checks for the reviewer**, as a checklist.
    - **Complexity**: one line, `**Level:** low / medium / high · <what makes it so>`.
-     The level is how hard the change is to review, not a verdict. If the repository
+     The level is how hard the change is to review, not a verdict. Start from the
+     proposal's estimate and correct it by what was actually built. If the repository
      has a `REVIEW.md` that defines the levels, use its definition and name the
      criterion that applies.
    - **Deploy steps**: only if someone must do something by hand to ship the change

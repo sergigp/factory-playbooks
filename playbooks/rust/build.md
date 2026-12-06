@@ -1,7 +1,7 @@
 ---
 name: rust/build
 phase: building
-description: Implements an approved OpenSpec change in a Rust project, task by task: a walking skeleton, then one red-green-refactor cycle per test, following the Rust conventions.
+description: Implements an approved OpenSpec change in a Rust project, task by task: a walking skeleton, then one red-green-refactor cycle per behaviour, following the Rust conventions.
 ---
 
 # rust/build

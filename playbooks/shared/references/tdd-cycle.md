@@ -1,7 +1,7 @@
 # Building a plan task by task
 
 How the tasks of `tasks.md` are built, for any language: one walking skeleton, then
-one red-green-refactor cycle per test. The playbook that sent you here says what a
+one red-green-refactor cycle per behaviour. The playbook that sent you here says what a
 valid red is in its language, which commands run the tests, and which conventions the
 code follows.
 
@@ -23,25 +23,25 @@ types.
   that is a plan gap, except for the corrections the playbook lets building make
   itself.
 
-## Each test task is exactly one red-green-refactor cycle
+## Each behaviour or adapter task is exactly one red-green-refactor cycle
 
 In this order:
 
-1. **Red**: write only the one test the task names, following the testing
-   conventions. Run it and confirm it fails **on an assertion**. A failure of another
-   kind (the code does not compile, the test crashes before asserting) is not a valid
-   red: add the stub the test needs and run it again.
+1. **Red**: write only the tests the task names, all of them, following the testing
+   conventions. Run them and confirm each one fails **on an assertion**. A failure
+   of another kind (the code does not compile, the test crashes before asserting) is
+   not a valid red: add the stub the test needs and run it again.
 
-   If it passes at once, the behaviour already exists: keep the test as a regression
-   test, skip green and refactor, and tick the task.
-2. **Green**: the smallest change to production code that makes this test pass. No
+   A test that passes at once covers behaviour that already exists: keep it as a
+   regression test. If all of them do, skip green and refactor, and tick the task.
+2. **Green**: the smallest change to production code that makes these tests pass. No
    behaviour that no failing test requires yet; later tasks drive it. Run the tests
    this step requires (below): everything passes.
 3. **Refactor**: clean up only the code this cycle touched, without changing
    behaviour. Run the same tests again. Skip it if nothing needs cleaning.
 
-Never write production logic before a failing test that requires it, and never more
-than one new test per cycle.
+Never write production logic before a failing test that requires it, and never a
+test of another task in this cycle.
 
 ## An end-to-end task
 
@@ -60,7 +60,7 @@ service). The playbook says which commands are which.
 
 | When | Run |
 |---|---|
-| Every cycle, at green and again at refactor | The whole fast suite. Plus the cycle's own test when it is a slow one. |
+| Every cycle, at green and again at refactor | The whole fast suite. Plus the cycle's own tests when they are slow ones. |
 | At the end of each section of `tasks.md` (the skeleton, the behaviours, each adapter group) | The slow specs that exercise what the section changed: the routes, screens, commands or adapters it touched. None exist yet: nothing more to run. |
 | At the end of the build, before the last commit | Every suite, slow ones included. |
 

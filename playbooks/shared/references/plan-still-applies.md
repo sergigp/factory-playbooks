@@ -18,7 +18,7 @@ building on it, rebase and check that what it describes is still true.
    requirement that is no longer in `openspec/specs/`.
 
 5. **What the plan names is still there.** From `design.md` (`## Types & Signatures`,
-   `## Call Stack`) and the proposal's `## Impact`, list the files, modules, types,
+   `## Call Stack`), list the files, modules, types,
    functions, routes and tables the plan builds on. For each,
    `git diff $old origin/<base-branch> -- <paths>` and read what changed:
    - Unrelated to what the plan uses (other functions in the same file, formatting,
