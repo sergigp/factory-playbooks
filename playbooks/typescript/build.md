@@ -1,7 +1,7 @@
 ---
 name: typescript/build
 phase: building
-description: Implements an approved OpenSpec change in a TypeScript project, task by task: a walking skeleton, then one red-green-refactor cycle per behaviour, following the TypeScript conventions.
+description: Implements an approved OpenSpec change in a TypeScript project, task by task, as a walking skeleton, then one red-green-refactor cycle per behaviour, following the TypeScript conventions.
 ---
 
 # typescript/build

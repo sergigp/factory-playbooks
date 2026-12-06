@@ -1,7 +1,7 @@
 ---
 name: typescript/revise
 phase: revise
-description: Answers what happened to a published TypeScript pull request: rebases it, fixes red CI, and answers review comments, then reports the pull request's risk again.
+description: Answers what happened to a published TypeScript pull request. It rebases it, fixes red CI, and answers review comments, then reports the pull request's risk again.
 ---
 
 # typescript/revise
