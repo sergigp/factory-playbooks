@@ -29,6 +29,8 @@ Beyond what every playbook receives:
     with `../shared/references/rebase-on-base.md`.
   - `../shared/references/openspec-plan-contract.md`: what the plan contains.
   - `../shared/references/tdd-cycle.md`: how each task is built.
+  - `../shared/references/audit-findings.md`, section 4 only: what counts as a cheap
+    fix, for the self-review of step 7.
   - `references/rust.md`: the Rust conventions. When the change touches a TypeScript
     browser app in the repository, also `../typescript/references/typescript.md` and
     `../typescript/references/frontend.md` for that code.
@@ -168,12 +170,29 @@ Beyond what every playbook receives:
    the task says, and your summary names the task and what you ran instead.
    Otherwise end with the plan gap.
 
-7. **Run the checks** the factory's gate will run: `factory gate <task>` runs them
-   all without moving the task. Also run what the project's CI runs and the gate does
-   not: the format check and clippy with warnings denied are the usual ones. Fix what
-   fails, in the code and never in the configuration of the check.
+7. **Review your own patch** before reporting, so verification gets a clean branch.
+   Write the patch once (`git diff $(git merge-base <base-branch> HEAD)...HEAD`) and
+   check it twice:
+   - **Against the conventions**: the same files you read for step 5
+     (`references/rust.md`, plus the TypeScript ones when the patch has browser code),
+     rule by rule, the testing rules included. Fix what breaks a rule when the fix is
+     cheap, as section 4 of `../shared/references/audit-findings.md` defines it:
+     inside the patch, small, no ripple, not a decision. Leave the rest to
+     verification. This is a check of your own work, not a refactoring pass.
+   - **Against `## Test Plan`**: every entry has its test in the patch, testing what
+     the entry says. A missing or weaker one is written now, as one more
+     red-green cycle of `../shared/references/tdd-cycle.md`.
 
-8. **Leave nothing uncommitted.** Do not push and do not open a pull request:
+   Run the fast suite once after the fixes and commit them.
+
+8. **Run what the gate does not**: what the project's CI runs and the factory's gate
+   does not, usually the format check (`cargo fmt --check`) and clippy with warnings
+   denied. Fix what fails, in the code and never in the configuration of the check. Do
+   not run `factory gate` or the whole slow suites yourself: the gate runs the build,
+   every suite and the lint when you report done, and a failure comes back to you as a
+   failed gate (step 4).
+
+9. **Leave nothing uncommitted.** Do not push and do not open a pull request:
    publishing does both.
 
 ## Results

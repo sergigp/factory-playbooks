@@ -43,9 +43,8 @@ Beyond what every playbook receives:
   human.
 - cargo-mutants (`cargo mutants --version` answers), for mutation testing. It is a
   tool of the machine, not a dependency of the project. If it is not installed, do
-  not install it: skip pass e, apply no automatic fix (gate 1 cannot be checked) and
-  record one `tests` finding, `medium`, `left`: "mutation testing not run:
-  cargo-mutants is not installed".
+  not install it: skip pass e, and record one `tests` finding, `medium`, `left`:
+  "mutation testing not run: cargo-mutants is not installed".
 
 ## Steps
 
@@ -53,12 +52,16 @@ Beyond what every playbook receives:
    - The toolchain is the one `rust-toolchain.toml` pins, if any. Build once with the
      lockfile frozen (`cargo build --locked --all-targets`).
    - **The checks** are the test, lint and build commands the factory's gate runs
-     (`factory config --json` shows them; use them as declared), plus the format
-     check (`cargo fmt --check`) and clippy with warnings denied
-     (`cargo clippy --locked --all-targets --all-features -- -D warnings`) when the gate does
-     not already run them, and the TypeScript app's typecheck and format check when
-     the change touches it. Record these commands once: gate 4 and every later step
-     reuse them.
+     (`factory config --json` shows them; use them as declared), plus the format check
+     (`cargo fmt --check`) and clippy with warnings denied (`cargo clippy --locked
+     --all-targets --all-features -- -D warnings`) when the gate does not already run
+     them, and the TypeScript app's typecheck and format check when the change touches
+     it. Record these commands once: the automatic fixes and every later step reuse
+     them.
+   - **Skip the test run when building's gate already ran it on this commit.** When
+     the factory tells you the commit building's gate passed on, and `git rev-parse
+     HEAD` is that commit, the suites are green there: do not run them again, go on
+     to step 1. Otherwise run them as below.
    - Run all tests, the slow suites included: the end-to-end suite and the contract
      tests, through the project's script when it has one. A contract test that needs
      a credential the environment does not have is not run; when the change adds or
@@ -82,8 +85,8 @@ Beyond what every playbook receives:
    - A contract written after the code, to match it, proves nothing by comparison. If
      the task's history shows the plan was revised after building, say so in the
      summary of any `contract` finding, and do not treat "the design names it" as a
-     reason to leave a convention finding (gate 3) for something the first plan did
-     not name.
+     reason to drop a convention finding as a decision for something the first
+     plan did not name.
 
 2. **Determine the code in scope.**
    - The files `design.md` names (the path comments in `## Types & Signatures`, and
@@ -127,10 +130,10 @@ Beyond what every playbook receives:
    | a contract | sonnet | medium | mechanical comparison against design.md |
    | b convention | sonnet | high | a checklist against a long file; attention, not insight |
    | c correctness | opus | high | where bugs are found |
-   | d simplify | sonnet | medium | noisy suggestions are filtered by the gates |
+   | d simplify | sonnet | medium | noisy suggestions are filtered by the cheap rule |
    | verify (step 4) | opus | high | the false-positive filter |
    | auto-test (step 5) | opus | default | tests must follow the strict testing conventions |
-   | auto-fix (step 5) | sonnet | default | mechanical edits, gate 4 catches breakage |
+   | auto-fix (step 5) | sonnet | default | cheap edits, one check run catches breakage |
 
    **Otherwise** (you cannot start subagents, or the patch is small): run pass e in
    the background and do passes a to d yourself, one after the other.
@@ -178,8 +181,7 @@ Beyond what every playbook receives:
         point: never run it on the whole crate. cargo-mutants skips test code by
         itself.
       - If the patch changes no non-test `.rs` code (it only deletes, or only touches
-        tests, docs or the plan), do not run it. Record nothing; every automatic fix
-        then fails gate 1 for lack of a coverage map.
+        tests, docs or the plan), do not run it. Record nothing.
       - In a workspace, run it from the workspace root with `--workspace`. When the
         project runs its tests with nextest, add `--test-tool nextest`.
       - It builds in its own copy of the tree, so it does not contend with the
@@ -189,7 +191,7 @@ Beyond what every playbook receives:
       - Read `"$TMPDIR/<task>-mutants/mutants.out/missed.txt"`: each line is a
         surviving mutant, a finding with the function and the mutation.
         `category: test-gap`. Timeouts and unviable mutants are not findings. Keep
-        the full list: step 5 uses it as the coverage map.
+        the full list: step 5 uses it for the test gaps.
 
 4. **Dedup, route, assess and verify.** Read
    `../shared/references/audit-findings.md` whole and do its sections 1 to 3: merge
@@ -198,16 +200,16 @@ Beyond what every playbook receives:
 
 5. **Execute the automatic lanes**, as section 4 of
    `../shared/references/audit-findings.md` says: the confirmed defects first,
-   then auto-test, then auto-fix behind its four gates. What is specific to Rust:
+   then auto-test, then the cheap auto-fixes. What is specific to Rust:
    - Added tests follow the testing rules of `references/rust.md`: an acceptance test
      through the handler, subscriber or task by default, in the adapter's `tests.rs`
      or `#[cfg(test)] mod tests`, named `it_should_<behaviour>[_if_<condition>]`. For
      browser code, a component test as `frontend.md` says.
-   - Gate 3's list of deliberate deviations is the one at the end of
-     `references/rust.md` (and of `frontend.md` for browser code).
-   - Gate 4's checks are the ones recorded in step 0: tests (architecture tests
-     included), clippy with warnings denied, the format check and the build. Run
-     `cargo fmt` after each edit; a format change is never a finding.
+   - The list of deliberate deviations an auto-fix must not touch is the one at the
+     end of `references/rust.md` (and of `frontend.md` for browser code).
+   - The checks run after the fixes are the ones recorded in step 0: tests
+     (architecture tests included), clippy with warnings denied, the format check and
+     the build. Run `cargo fmt` after each edit; a format change is never a finding.
    - An automatic fix never adds or removes a dependency or a feature, and never
      touches `Cargo.lock`.
 
@@ -223,7 +225,7 @@ its lane; the added tests and the applied fixes are committed. In short:
 | Finding | Status |
 |---|---|
 | Convention or simplification, applied | `fixed` |
-| Convention or simplification, stopped at a gate | `left` |
+| Convention or simplification, not cheap or reverted | dropped, not recorded |
 | Test gap, test added | `fixed` |
 | Test gap that cannot be closed within the conventions | `needs-decision` |
 | Behaviour finding the audit is sure of, any severity, fixed with its test | `fixed` |
@@ -238,7 +240,7 @@ as the last section of that reference says, without running the passes again.
 
 - The tests stay red at step 0.
 - Any finding recorded as `needs-decision`.
-- A check in gate 4 that fails before any automatic fix was applied: the branch
+- A check that fails before any automatic fix was applied: the branch
   arrived broken, which building's gate should have caught.
 - A reference of this playbook cannot be read.
 

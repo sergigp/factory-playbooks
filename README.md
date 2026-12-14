@@ -45,10 +45,10 @@ playbooks/                          # each set linked into ~/.factory/playbooks
 | Playbook | Phase | Reads |
 |---|---|---|
 | `typescript/plan` | planning | planning rounds, plan contract, conventions |
-| `typescript/build` | building | rebase on base, plan still applies, plan contract, TDD cycle, conventions |
+| `typescript/build` | building | rebase on base, plan still applies, plan contract, TDD cycle, conventions, audit findings (cheap fixes) |
 | `typescript/audit` | verification | plan contract, conventions, review checklist, audit findings |
 | `rust/plan` | planning | planning rounds, plan contract, conventions |
-| `rust/build` | building | rebase on base, plan still applies, plan contract, TDD cycle, conventions |
+| `rust/build` | building | rebase on base, plan still applies, plan contract, TDD cycle, conventions, audit findings (cheap fixes) |
 | `rust/audit` | verification | plan contract, conventions, review checklist, audit findings |
 | `typescript/revise` | revise | revise round, rebase on base, conventions |
 | `rust/revise` | revise | revise round, rebase on base, conventions |

@@ -41,9 +41,9 @@ Beyond what every playbook receives:
   If a reference cannot be read, do not audit from memory: that is a question for a
   human.
 - StrykerJS (`@stryker-mutator/core` in the project's dependencies), for mutation
-  testing. If it is not installed, do not install it: skip pass e, apply no automatic
-  fix (gate 1 cannot be checked) and record one `tests` finding, `medium`, `left`:
-  "mutation testing not run: StrykerJS is not installed".
+  testing. If it is not installed, do not install it: skip pass e, and record one
+  `tests` finding, `medium`, `left`: "mutation testing not run: StrykerJS is not
+  installed".
 
 ## Steps
 
@@ -58,8 +58,12 @@ Beyond what every playbook receives:
    - **The checks** are the test, lint and build commands the factory's gate runs
      (`factory config --json` shows them; use them as declared), plus the typecheck
      and the format check from the scripts of `package.json`. A missing typecheck
-     script falls back to `<x> tsc --noEmit`. Record these commands once: gate 4 and
-     every later step reuse them.
+     script falls back to `<x> tsc --noEmit`. Record these commands once: the
+     automatic fixes and every later step reuse them.
+   - **Skip the test run when building's gate already ran it on this commit.** When
+     the factory tells you the commit building's gate passed on, and `git rev-parse
+     HEAD` is that commit, the suites are green there: do not run them again, go on
+     to step 1. Otherwise run them as below.
    - Run all tests, including smoke or end-to-end suites if the project has them. If
      a test fails, investigate. If it is a smoke test, rerun it twice to rule out
      flakiness: a test that eventually passes is a `flaky-test` finding, `critical`,
@@ -80,8 +84,8 @@ Beyond what every playbook receives:
    - A contract written after the code, to match it, proves nothing by comparison. If
      the task's history shows the plan was revised after building, say so in the
      summary of any `contract` finding, and do not treat "the design names it" as a
-     reason to leave a convention finding (gate 3) for something the first plan did
-     not name.
+     reason to drop a convention finding as a decision for something the first
+     plan did not name.
 
 2. **Determine the code in scope.**
    - The files `design.md` names (the path comments in `## Types & Signatures`, and
@@ -125,10 +129,10 @@ Beyond what every playbook receives:
    | a contract | sonnet | medium | mechanical comparison against design.md |
    | b convention | sonnet | high | a checklist against a long file; attention, not insight |
    | c correctness | opus | high | where bugs are found |
-   | d simplify | sonnet | medium | noisy suggestions are filtered by the gates |
+   | d simplify | sonnet | medium | noisy suggestions are filtered by the cheap rule |
    | verify (step 4) | opus | high | the false-positive filter |
    | auto-test (step 5) | opus | default | tests must follow the strict testing conventions |
-   | auto-fix (step 5) | sonnet | default | mechanical edits, gate 4 catches breakage |
+   | auto-fix (step 5) | sonnet | default | cheap edits, one check run catches breakage |
 
    **Otherwise** (you cannot start subagents, or the patch is small): run pass e in
    the background and do passes a to d yourself, one after the other.
@@ -169,7 +173,7 @@ Beyond what every playbook receives:
         it on the whole project.
       - If `<patterns>` is empty (the patch only deletes, or only touches tests), do
         not run Stryker: an empty `--mutate` falls back to the whole project. Record
-        nothing; every automatic fix then fails gate 1 for lack of a coverage map.
+        nothing.
       - In a workspace, run it in each package that has changed files, with the
         patterns relative to that package.
       - Copy the JSON report (`reports/mutation/mutation.json`, unless the project's
@@ -178,7 +182,7 @@ Beyond what every playbook receives:
         worktree.
       - Each mutant with status `Survived` or `NoCoverage` is a finding with the
         function and the mutation. `category: test-gap`. Keep the full list: step 5
-        uses it as the coverage map.
+        uses it for the test gaps.
 
 4. **Dedup, route, assess and verify.** Read
    `../shared/references/audit-findings.md` whole and do its sections 1 to 3: merge
@@ -187,15 +191,15 @@ Beyond what every playbook receives:
 
 5. **Execute the automatic lanes**, as section 4 of
    `../shared/references/audit-findings.md` says: the confirmed defects first,
-   then auto-test, then auto-fix behind its four gates. What is specific to TypeScript:
+   then auto-test, then the cheap auto-fixes. What is specific to TypeScript:
    - Added tests follow the testing rules of the conventions for their side: an
      acceptance test through the adapter by default on the backend, a component
      test through the screen by default on the frontend, named
      `it('should <behaviour>[ if <condition>]')`.
-   - Gate 3's lists of deliberate deviations are the ones at the end of
-     `references/backend.md` and `references/frontend.md`.
-   - Gate 4's checks are the ones recorded in step 0: tests, typecheck, lint, format
-     check and build.
+   - The lists of deliberate deviations an auto-fix must not touch are the ones at the
+     end of `references/backend.md` and `references/frontend.md`.
+   - The checks run after the fixes are the ones recorded in step 0: tests, typecheck,
+     lint, format check and build.
    - An automatic fix never adds or removes a dependency.
 
 6. **Record every finding that survived**, as section 5 of
@@ -210,7 +214,7 @@ its lane; the added tests and the applied fixes are committed. In short:
 | Finding | Status |
 |---|---|
 | Convention or simplification, applied | `fixed` |
-| Convention or simplification, stopped at a gate | `left` |
+| Convention or simplification, not cheap or reverted | dropped, not recorded |
 | Test gap, test added | `fixed` |
 | Test gap that cannot be closed within the conventions | `needs-decision` |
 | Behaviour finding the audit is sure of, any severity, fixed with its test | `fixed` |
@@ -225,7 +229,7 @@ as the last section of that reference says, without running the passes again.
 
 - The tests stay red at step 0.
 - Any finding recorded as `needs-decision`.
-- A check in gate 4 that fails before any automatic fix was applied: the branch
+- A check that fails before any automatic fix was applied: the branch
   arrived broken, which building's gate should have caught.
 - A reference of this playbook cannot be read.
 
