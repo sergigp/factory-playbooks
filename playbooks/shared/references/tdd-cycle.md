@@ -76,8 +76,8 @@ service). The playbook says which commands are which.
 |---|---|
 | Every cycle, at red | Only the tests the task names. |
 | Every cycle, at green and again at refactor | The whole fast suite. Plus the cycle's own tests when they are slow ones. |
-| At the end of each section of `tasks.md` (the skeleton, the behaviours, each adapter group) | The slow specs that exercise what the section changed: the routes, screens, commands or adapters it touched. None exist yet: nothing more to run. |
-| At the end of the build, before the last commit | Every suite, slow ones included. |
+| At the end of each section of `tasks.md` (the skeleton, the behaviours, each adapter group) | The slow specs that exercise what the section changed: the routes, screens, commands or adapters it touched, each on its own (a file path or a filter), never the whole slow suite. None exist yet: nothing more to run. |
+| At the end of the build | Nothing more. The factory's gate runs every suite, slow ones included, when you report done; a failure comes back to you as a failed gate. |
 
 A failure is fixed in the step where it shows up, before going on: never carry a
 red suite into the next cycle or section. A slow test that fails, passes on a rerun

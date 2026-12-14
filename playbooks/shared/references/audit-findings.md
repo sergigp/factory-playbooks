@@ -21,7 +21,7 @@ the most information and the highest-risk category
 | category | lane |
 |---|---|
 | `correctness`, `contract`, `scope-drift`, `flaky-test` | **decide**: behaviour findings. The audit fixes the ones it is sure of (section 4); a human judges the rest |
-| `convention`, `simplification` | **auto-fix**: behaviour-preserving, applied if the gates pass |
+| `convention`, `simplification` | **auto-fix**: behaviour-preserving, applied when cheap, otherwise dropped |
 | `test-gap` | **auto-test**: a test is added if the behaviour matches the design |
 | `no-contract` | **plan-gap**: the plan is not usable as a contract |
 
@@ -118,11 +118,10 @@ scenario in the change's specs and the test's line in `## Test Plan`) to what th
 code does, as "When the plan turns out wrong" of the plan's contract says, with its
 `Decided in verification` line, and commit it. No test and no code change.
 
-The other two lanes only ever produce behaviour-preserving, test-protected diffs,
-which is why they do not wait for a human either.
+The other two lanes only ever produce behaviour-preserving diffs, which is why they
+do not wait for a human either.
 
-**Auto-test next**, since it raises the coverage the auto-fix gates rely on. Follow
-the testing conventions. For each `test-gap` finding:
+**Auto-test next.** Follow the testing conventions. For each `test-gap` finding:
 
 - A mutant on logging, a trivial getter or similar non-behaviour: drop it.
 - The behaviour the mutant touches matches `design.md`: write a test that kills the
@@ -132,27 +131,24 @@ the testing conventions. For each `test-gap` finding:
 
 Commit the added tests.
 
-**Auto-fix last.** Each `convention` or `simplification` finding is applied only if
-all four gates pass; the first failing gate is noted and the finding skipped:
+**Auto-fix last, only when cheap.** The audit is not a refactoring pass: it cleans
+up what this task wrote, quickly, and moves on. A `convention` or `simplification`
+finding is applied only when it is **cheap**, that is all of:
 
-1. **Protected by tests**: no surviving mutant from the mutation pass (before the
-   tests added above) in the code being changed. Unprotected code is never refactored
-   automatically. When the mutation pass did not run, this gate fails for every
-   finding.
-2. **No existing test edited**: the fix may add tests but must not change an
-   assertion that is there before the fix, whether this task wrote it or an earlier
-   one. Needing to means behaviour changed: skip it and reclassify it as a decide
-   finding. A finding that is about a test's own assertion (it asserts nothing, or
-   the wrong thing) is not an automatic fix: it is a `test-gap`.
-3. **Not a decision**: not on the conventions' list of deliberate deviations, not a
-   type or signature named in `design.md` (that is a plan gap, not a fix), and the
-   resulting code follows the conventions.
-4. **Still green**: the checks the playbook names pass after the fix.
+1. **Inside the patch**: it changes only lines this task added or changed. Code the
+   patch did not touch is never cleaned up here, however much it needs it.
+2. **Small**: one place, about 20 changed lines or fewer.
+3. **No ripple**: no public signature, no type or signature `design.md` names, no
+   dependency, and no existing test changed (adding a test is fine).
+4. **Not a decision**: not on the conventions' list of deliberate deviations.
 
-Gates 1 to 3 are checked per finding. Gate 4 is batched: apply every finding that
-passed 1 to 3, one editor at a time, and run the checks once. Green: all applied.
-Red: revert all, then re-apply one at a time with the checks after each, skipping the
-ones that fail.
+A finding that is not cheap is **dropped**: not applied and not recorded. At most,
+mention the ones worth a later task in one line of your summary.
+
+Apply every cheap finding, one editor at a time, then run the checks the playbook
+names **once**. Green: keep them all. Red: revert them all and drop them; do not
+retry them one by one. Mutation coverage is not required: the fixes are small, inside
+this task's own lines, and the human sees them in the pull request.
 
 Commit the fixes that were applied.
 
@@ -163,7 +159,6 @@ With `factory finding add`, in the factory's words:
 | From | Severity | Category | Status |
 |---|---|---|---|
 | auto-fix lane (`convention` or `simplification`), applied | `low` | `conventions` | `fixed` |
-| auto-fix lane, skipped at a gate | `low` | `conventions` | `left`, with the gate in the summary |
 | auto-test lane, test added | `medium` | `tests` | `fixed` |
 | auto-test lane, could not be killed within the conventions | `medium` | `tests` | `needs-decision` |
 | decide lane, fixed by the audit (the code, or the design for `design-fix`) | from the matrix | see below | `fixed`, summary starts with `[decided]` |
@@ -199,16 +194,17 @@ With `factory finding add`, in the factory's words:
   at the start of its summary, so a human sees it and can overrule.
 - A test gap found by reading, with no surviving mutant behind it, goes through the
   auto-test lane like one found by a mutant.
-- A false positive is not recorded. Nothing else is dropped: a `low` finding is
-  recorded as `left`, not hidden.
+- A false positive is not recorded, and neither is an auto-fix finding that was not
+  cheap or was reverted (section 4). Nothing else is dropped: a `low` decide finding
+  is recorded as `left`, not hidden.
 - Never record again something that is already there as `fixed` or `left`: a human or
   an earlier round settled it.
 
 ## When the task comes back with decisions
 
 Findings a human decided to fix are `to-fix`. Apply each one directly, minimal and
-scoped to the finding, without unrelated cleanup, run the gate-4 checks and commit.
-Do not run the passes again. A human may also have overruled a finding you left: it
-is `to-fix` like any other. If a fix leaves something new behind (a surviving mutant
-outside the decided scope, a new deviation), record it as a new finding by the table
-above.
+scoped to the finding, without unrelated cleanup, run the checks the playbook names
+and commit. Do not run the passes again. A human may also have overruled a finding you
+left: it is `to-fix` like any other. If a fix leaves something new behind (a surviving
+mutant outside the decided scope, a new deviation), record it as a new finding by the
+table above.
