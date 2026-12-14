@@ -25,6 +25,11 @@ the most information and the highest-risk category
 | `test-gap` | **auto-test**: a test is added if the behaviour matches the design |
 | `no-contract` | **plan-gap**: the plan is not usable as a contract |
 
+Before routing a `contract` finding, read the `Decided while building` lines of the
+design's `## Review`. A deviation one of them records is not a finding when its
+reason holds and the detail is incidental. When the detail was binding, it is a
+decide finding like any other, and its summary names the line.
+
 ## 2. Risk-assess the decide lane
 
 Every decide finding carries this assessment. Reject a finding whose fields are
@@ -70,7 +75,9 @@ action:      code-fix | design-fix | plan-gap | undecided
 - **Action**: `code-fix` when the design is right and the code is wrong;
   `design-fix` when a `contract` deviation is only in the how (the specs and the
   `## Test Plan` hold, the code is reasonable, `## Types & Signatures` or
-  `## Call Stack` is what is out of date); `plan-gap` when the deviation changes
+  `## Call Stack` is what is out of date), or when a spec scenario or a test of
+  `## Test Plan` differs from the code only in an incidental detail (see "When the
+  plan turns out wrong" of the plan's contract); `plan-gap` when the deviation changes
   what the program does and looks intentional or reasonable (the plan missed a
   case), which includes every `scope-drift`; `undecided` when it could go either
   way.
@@ -106,8 +113,9 @@ fails, the finding is `needs-decision`, and its risk says which condition failed
 `scope-drift` or `flaky-test` finding, and any with action `plan-gap` or `undecided`,
 always is: those are choices about what the program should do, not defects.
 
-A `design-fix` finding is settled here too: correct `design.md` to what the code
-does, as "When the plan turns out wrong" of the plan's contract says, with its
+A `design-fix` finding is settled here too: correct the plan (`design.md`, or the
+scenario in the change's specs and the test's line in `## Test Plan`) to what the
+code does, as "When the plan turns out wrong" of the plan's contract says, with its
 `Decided in verification` line, and commit it. No test and no code change.
 
 The other two lanes only ever produce behaviour-preserving, test-protected diffs,

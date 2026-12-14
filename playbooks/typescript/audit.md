@@ -137,6 +137,8 @@ Beyond what every playbook receives:
       flow against `## Types & Signatures` and `## Call Stack`. Flag signatures that
       do not match, calls that do not happen, calls that happen but are not in the
       call stack, types missing or renamed. `category: contract`.
+      A deviation the design's `Decided while building` lines record is not
+      flagged when its reason holds and the detail is incidental.
 
    b. **Convention-adherence**: read `references/typescript.md` whole, and
       `backend.md` or `frontend.md` for the side each changed file is on, and check
@@ -228,6 +230,6 @@ as the last section of that reference says, without running the passes again.
 - A reference of this playbook cannot be read.
 
 A `plan-gap` finding ends the audit at once and the phase as a plan gap (step 1).
-This playbook never edits `tasks.md`, the specs or the design's `## Test Plan`. It
-corrects `## Types & Signatures` and `## Call Stack` only for a `design-fix`
-finding, as `../shared/references/audit-findings.md` says.
+This playbook never edits `tasks.md`. It corrects `## Types & Signatures`,
+`## Call Stack`, and an incidental detail of a spec scenario or a `## Test Plan`
+line, only for a `design-fix` finding, as `../shared/references/audit-findings.md` says.
