@@ -116,6 +116,9 @@ Planning creates planning artifacts only. Never edit the project's code.
    3. **Write what was decided, not what you would have chosen.** An answer goes in
       as decided. A `defaulted` question, and everything you decided yourself, is an
       assumption: one line each in the `## Review` section of `design.md`.
+      Pin as exact only what binds (the contract's specs section says what): a
+      wording, an order or a value you chose yourself is described or given as an
+      example, so building is free to do it another way.
    4. **When revising**, read every artifact that exists and reconcile them: a change
       in the specs usually means a change in the design and the tasks. Leave no
       artifact disagreeing with another. Address every point of the note. In

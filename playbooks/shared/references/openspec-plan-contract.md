@@ -21,6 +21,13 @@ Specs describe observable behaviour: what a person, a client or another componen
 sees. Name commands and flags, routes, fields, error codes and config keys when they
 are the contract; never internal type, file or function names.
 
+**Pin only what binds.** A scenario states the outcome that matters. An exact form (a
+message's wording, a label, the order of fields or lines, a default value) goes in
+only when it binds, as "When the plan turns out wrong" says: a human decided it, or
+something outside the change depends on it. Otherwise describe it ("an error naming
+the missing field") or give it as an example ("for example `name is required`").
+Every detail written as exact is one that building and verification must hold to.
+
 ## proposal.md
 
 The sections OpenSpec's instruction asks for, without `## Impact` (the design's
@@ -112,6 +119,9 @@ read only the first; the rest is the contract building and verification work fro
      cases, errors and validation stay in groups 1 to 3. A project with no
      end-to-end suite has no group 4; do not plan a new suite unless the task asks.
 
+  What a test asserts follows the same rule as the specs: the outcome, never a form
+  nobody decided.
+
   One behaviour is one build cycle: its tests are written together, seen failing
   together and made to pass together. Tests that verification adds later are recorded in its
   findings, not here.
@@ -173,7 +183,9 @@ request: publishing does that.
 - Verification compares the code with `## Types & Signatures` and `## Call Stack`,
   takes the path comments as a guide to where the change lands (a file outside them
   is only a finding when it changes behaviour nobody planned), and reads `## Test Plan` as the
-  behaviour contract. A design without `## Test Plan`, or one that adds types, ports
+  behaviour contract: its outcomes, not its incidental details. It reads the
+  `Decided while building` lines first: a deviation they record, whose reason holds,
+  is not a finding. A design without `## Test Plan`, or one that adds types, ports
   or flows without `## Types & Signatures` and `## Call Stack`, sends the task back
   to planning.
 - Publishing reads the proposal's `## Complexity`, `## Evidence` and
@@ -181,20 +193,39 @@ request: publishing does that.
 
 ## When the plan turns out wrong
 
-Building and verification find the plan wrong in two ways, and only one of them
-sends the task back to planning.
+Building and verification find the plan wrong in three ways, and only one of them
+sends the task back to planning. What tells them apart is whether the detail binds:
 
-- **What the program should do is open**: a spec scenario or a test of
-  `## Test Plan` cannot be true as written, behaviour is needed that no spec
-  describes, or the plan no longer applies to the base branch. That is a **plan
-  gap**: stop, the task goes back to planning and a human decides. Never decide it
-  yourself and never build around it.
-- **Only the how is off**: the specs and the `## Test Plan` still hold, but
-  `## Types & Signatures` or `## Call Stack` is wrong or incomplete (a signature, a
-  name, a missing type, a call in another place, a dependency nobody named). That
-  is **not** a plan gap. Correct `design.md` yourself, in the same commit as the
-  code, and add one line to `## Review`: `Decided while building: <X, not Y, and
-  why>` (`Decided in verification: …` there). Publishing lists those lines in the
-  pull request. Never touch the specs, `## Test Plan` or a ticked task this way.
+- **Binding**: what a human decided (the brief, an answered question, a comment);
+  the outcome each spec scenario and each test of `## Test Plan` names; and what
+  something outside the change depends on (a public API, a stored format, a command
+  or a flag another program uses).
+- **Incidental**: what planning chose on its own and nothing depends on: the wording
+  of a message or a label, the order of fields or lines, an internal name, a default
+  value, an example.
 
-In doubt about which of the two it is, it is a plan gap.
+The three ways:
+
+1. **What the program should do is open**: a binding outcome cannot be true as
+   written, behaviour is needed that no spec describes, or the plan no longer
+   applies to the base branch. That is a **plan gap**: stop, the task goes back to
+   planning and a human decides. Never decide it yourself and never build around it.
+2. **Only the how is off**: the specs and the `## Test Plan` still hold, but
+   `## Types & Signatures` or `## Call Stack` is wrong or incomplete (a signature, a
+   name, a missing type, a call in another place, a dependency nobody named). That
+   is **not** a plan gap.
+3. **Only an incidental detail is off**: a spec scenario or a test of
+   `## Test Plan` pins a form the code reasonably does another way, and the outcome
+   still holds (the error says "missing name", not "name is required"; the list is
+   sorted by date and nothing asked for another order). That is **not** a plan gap
+   either.
+
+For 2 and 3, correct the plan yourself, in the same commit as the code: `design.md`,
+or the scenario in the change's specs and the test's line in `## Test Plan`. Add one
+line to `## Review`: `Decided while building: <X, not Y, and why>` (`Decided in
+verification: …` there). These lines are the record of every deviation from the
+plan: verification reads them before comparing, and publishing lists them in the pull
+request. Never change a binding detail this way, never change what a test asserts
+in substance, and never touch a ticked task.
+
+In doubt whether a detail binds, it does: it is a plan gap.

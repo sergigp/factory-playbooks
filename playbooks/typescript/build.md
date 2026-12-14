@@ -175,6 +175,11 @@ many, as `../shared/references/tdd-cycle.md` says.
   only in how a type is written (a `readonly`, a generic parameter or its
   constraint, a type import) needs no `Decided while building` line. It is
   a plan gap only when the correction changes what the program does.
+- **A spec scenario or a test of `## Test Plan` pins an incidental detail** (a
+  message's wording, an order, a default nobody decided) that the code reasonably
+  does another way: correct the plan yourself, with a `Decided while building`
+  line, as the plan's contract says. A binding detail, or one you are unsure about,
+  is a plan gap.
 - **An error or blocker you cannot resolve** (a missing credential, a service you
   cannot reach, a dependency that does not install): a question for a human, saying
   what you tried.
